@@ -1,10 +1,10 @@
-module Array import lyra::*; #(
+module pe_array import lyra::*; #(
     parameter int R = ROWS,
     parameter int C = COLS,
     parameter int OUT_SEL_W = (R * C > 1) ? $clog2(R * C) : 1,
     parameter PEType GRID [R][C] = '{
-        '{PE_ALU, PE_MAC},
-        '{PE_MAC, PE_ALU}
+        '{PE_MAC, PE_MAC},
+        '{PE_MAC, PE_MAC}
     }
 )(
     // clk, reset, and enable
@@ -17,7 +17,6 @@ module Array import lyra::*; #(
     output logic                    cfg_out,
     // data
     input  InputBus                 sample_in,      // samples to PEs
-    input  logic [OUT_SEL_W-1:0]    out_sel,        // selects which PE drives the output
     output OutputBus                result_out,     // output PE, saturated to OUTPUT WIDTH
     output DataBus                  result_full     // full output (saturated to DATA WIDTH)
 );
@@ -25,13 +24,35 @@ module Array import lyra::*; #(
     localparam OutputBus OUT_MAX = OutputBus'({1'b0, {(OUT_W - 1){1'b1}}});
     localparam OutputBus OUT_MIN = OutputBus'({1'b1, {(OUT_W - 1){1'b0}}});
 
-    DataBus pe_out [R][C];
-    logic [MAX_CFG_W-1:0] cfg_grid [R][C]; // placeholder for your serial config chain
+    DataBus pe_out  [R][C];
+    DataBus pe_flat [R*C];   // row-major flat copy of pe_out (idx = r * C + c) for the output mux
+
+    // Serial path: cfg_in -> out_sel register -> PE 0 -> PE 1 -> ... -> PE R*C-1 -> cfg_out (PEs in row-major order).
+    // Bits are shifted MSB-first, so the first bits sent end up in the LAST PE. Stream order: last PE config first, PE 0 config next to last, out_sel last.
+    // Chain length = OUT_SEL_W + sum of the PE config widths (17 per ALU, 20 per MAC).
+    logic                 chain [R*C+1];   // chain[i] feeds PE i; chain[R*C] is cfg_out
+    logic [OUT_SEL_W-1:0] out_sel;         // which PE drives result_out / result_full
+    logic                 pe_run_en;
+
+    assign pe_run_en = run_en & ~cfg_en;   // never let PE registers update while the config is shifting
+
+    cfg_shift #(.W(OUT_SEL_W)) u_out_sel (
+        .clk     (clk),
+        .rst_n   (rst_n),
+        .cfg_en  (cfg_en),
+        .cfg_in  (cfg_in),
+        .cfg_out (chain[0]),
+        .cfg     (out_sel)
+    );
+
+    assign cfg_out = chain[R*C];
 
     genvar r, c;
     generate
         for (r = 0 ; r < R ; r = r + 1) begin : gen_row
             for (c = 0 ; c < C ; c = c + 1) begin : gen_col
+                localparam int IDX = r * C + c;
+
                 // local neighbors (wires)
                 DataBus n_wire, e_wire, s_wire, w_wire;
                 InputBus samp_wire;
@@ -47,13 +68,24 @@ module Array import lyra::*; #(
                     assign samp_wire = '0;
                 end
 
+                assign pe_flat[IDX] = pe_out[r][c];
+
                 // generate PEs
                 if (GRID[r][c] == PE_ALU) begin : gen_alu
+                    logic [ALU_CFG_W-1:0] cfg_bits;
+                    cfg_shift #(.W(ALU_CFG_W)) u_cfg (
+                        .clk     (clk),
+                        .rst_n   (rst_n),
+                        .cfg_en  (cfg_en),
+                        .cfg_in  (chain[IDX]),
+                        .cfg_out (chain[IDX+1]),
+                        .cfg     (cfg_bits)
+                    );
                     alu_pe u_pe (
                         .clk       (clk),
                         .rst_n     (rst_n),
-                        .run_en    (run_en),
-                        .cfg       (ALUCfg'(cfg_grid[r][c][ALU_CFG_W-1:0])),
+                        .run_en    (pe_run_en),
+                        .cfg       (ALUCfg'(cfg_bits)), 
                         .sample_in (samp_wire),
                         .n_in      (n_wire),
                         .e_in      (e_wire),
@@ -62,11 +94,21 @@ module Array import lyra::*; #(
                         .out       (pe_out[r][c])
                     );
                 end else begin : gen_mac
+                    // [changed] new: this PE's config register in the chain
+                    logic [MAC_CFG_W-1:0] cfg_bits;
+                    cfg_shift #(.W(MAC_CFG_W)) u_cfg (
+                        .clk     (clk),
+                        .rst_n   (rst_n),
+                        .cfg_en  (cfg_en),
+                        .cfg_in  (chain[IDX]),
+                        .cfg_out (chain[IDX+1]),
+                        .cfg     (cfg_bits)
+                    );
                     mac_pe u_pe (
                         .clk       (clk),
                         .rst_n     (rst_n),
-                        .run_en    (run_en),
-                        .cfg       (MACCfg'(cfg_grid[r][c][MAC_CFG_W-1:0])),
+                        .run_en    (pe_run_en),
+                        .cfg       (MACCfg'(cfg_bits)),
                         .sample_in (samp_wire),
                         .n_in      (n_wire),
                         .e_in      (e_wire),
@@ -79,25 +121,18 @@ module Array import lyra::*; #(
         end
     endgenerate
 
-    // Output MUX across all PEs (row-major indexing: idx = r * C + c)
+    // - the mux selects from the flat PE array with the config-loaded out_sel (out of range gives 0)
+    logic fits;
+
     always_comb begin
         result_full = '0;
-        for (int i = 0; i < R; i++) begin
-            for (int j = 0; j < C; j++) begin
-                if (out_sel == OUT_SEL_W'(i * C + j)) begin
-                    result_full = pe_out[i][j];
-                end
-            end
-        end
+        if (int'(out_sel) < R * C) result_full = pe_flat[out_sel];
 
-        // Saturate DataBus down to OutputBus
-        if (result_full > DataBus'(OUT_MAX)) begin
-            result_out = OUT_MAX;
-        end else if (result_full < DataBus'(OUT_MIN)) begin
-            result_out = OUT_MIN;
-        end else begin
-            result_out = OutputBus'(result_full[OUT_W-1:0]);
-        end
+        // Saturate DataBus (16/32-bit) down to OutputBus (8-bit)
+        fits = (&result_full[DATA_W-1 : OUT_W-1]) | ~(|result_full[DATA_W-1 : OUT_W-1]);
+        if (fits)                    result_out = OutputBus'(result_full[OUT_W-1:0]);
+        else if (result_full[DATA_W-1]) result_out = OUT_MIN;
+        else                         result_out = OUT_MAX;
     end
 
 endmodule
