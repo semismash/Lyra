@@ -59,7 +59,7 @@ module mac_pe import lyra::*;(
     InputBus a_in, b_in;
     ProdBus  prod, shifted_prod;
     SumBus   sum;
-    
+
     // MAC saturation + multiplication logic
     always_comb begin
         if (!a[DATA_W-1] && (|a[DATA_W-2 : IN_W-1]))
@@ -67,19 +67,19 @@ module mac_pe import lyra::*;(
         else if (a[DATA_W-1] && !(&a[DATA_W-2 : IN_W-1]))
             a_in = InputBus'({1'b1, {(IN_W-1){1'b0}}});
         else
-            a_in = a[IN_W-1:0];
+            a_in = InputBus'(a[IN_W-1:0]);
 
         if (!b[DATA_W-1] && (|b[DATA_W-2 : IN_W-1]))
             b_in = InputBus'({1'b0, {(IN_W-1){1'b1}}});
         else if (b[DATA_W-1] && !(&b[DATA_W-2 : IN_W-1]))
             b_in = InputBus'({1'b1, {(IN_W-1){1'b0}}});
         else
-            b_in = b[IN_W-1:0];
+            b_in = InputBus'(b[IN_W-1:0]);
 
-        prod         = ProdBus'(a_in) * ProdBus'(b_in);
+        prod = a_in * b_in;
         shifted_prod = prod >>> cfg.shift_v;
-        sum          = SumBus'(c) + SumBus'(DataBus'(shifted_prod));
-        acc_next     = (sum[DATA_W] == sum[DATA_W-1]) ? DataBus'(sum[DATA_W-1:0]) : sum[DATA_W] ? DATA_MIN : DATA_MAX;
+        sum = SumBus'(c) + SumBus'(shifted_prod);
+        acc_next = (sum[DATA_W] == sum[DATA_W-1]) ? DataBus'(sum[DATA_W-1:0]) : sum[DATA_W] ? DATA_MIN : DATA_MAX;
     end
 
     // accumulator updation
