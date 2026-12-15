@@ -1,11 +1,9 @@
 // lyra.sv - shared parameters, types and config layouts for Lyra
-
 package lyra;
 
     // WIDTHS
     parameter int IN_W     = 8;               // sample, const and multiplier operand width
 
-    // define LYRA_FPGA (-DLYRA_FPGA / +define+LYRA_FPGA) for the 32-bit FPGA build; the default is the 16-bit chip build. Modules no longer take their own DATA_W parameter, they use DataBus.
     `ifdef LYRA_FPGA
     parameter int DATA_W   = 32;              // register / link / accumulator width (FPGA build)
     `else
@@ -21,12 +19,14 @@ package lyra;
 
     typedef logic signed [IN_W - 1 : 0]   InputBus;
     typedef logic signed [DATA_W - 1 : 0] DataBus;
-    typedef logic signed [OUT_W - 1 : 0]  OutputBus;
+    typedef logic signed [OUT_W - 1 : 0]  OutputBus;   // result bus type (saturating narrow of DataBus at the array edge)
 
+    // ------------------------------------------------------------------
     typedef logic signed [DATA_W : 0]     SumBus;    // one extra bit so an add/sub overflow is visible before saturating
     typedef logic signed [2*IN_W - 1 : 0] ProdBus;   // exact IN_W x IN_W signed product (for the MAC)
     parameter DataBus DATA_MAX = DataBus'({1'b0, {(DATA_W - 1){1'b1}}});   // largest DataBus value
     parameter DataBus DATA_MIN = DataBus'({1'b1, {(DATA_W - 1){1'b0}}});   // smallest DataBus value
+    // ------------------------------------------------------------------
 
     // ARRAY
     parameter int ROWS = 2;
@@ -43,6 +43,7 @@ package lyra;
     } PEType;
 
     // Encodings
+    // an all-zero (reset) config is op 0 (OP_MAX) with SRC_ZERO on both operands, which outputs 0 for every op, so an unconfigured PE outputs 0
     typedef enum logic [ALU_OP_W - 1 : 0] {
         OP_ADD  = 1,
         OP_SUB  = 2,
