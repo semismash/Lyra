@@ -39,18 +39,44 @@ class PEConfig:
     sel_c: Sel = Sel.ZERO
     const: int = 0
     shift: int = 0
-    reduce_n: int = 0       # products per reduction; 0 = no reduction
-    start_delay: int = 0    # delay in cycles
 
 @dataclass
 class PEState:
-    reg_acc: int = 0        # accumulator
-    count: int = 0          # counts left (N)
-    delay_left: int = 0     # delay counter (in cycles)
+    acc: int = 0        # accumulator
 
-# Reference Model for Array
-class RefArrayModel:
-    cycle: int; p: Params; cfg: PEConfig; state: PEState
+# Reference Model for PE & Array
+class PERef:
+    pe_loc: ArrayLoc; cfg: PEConfig; state: PEState
+    n: PEState; e: PEState; s: PEState; w: PEState 
+
+    def __init__(self, cfg: PEConfig):
+        self.cfg = cfg; self.state = PEState()
+
+    def read(self, sel: Sel, sample: int) -> int:
+        match sel:
+            case Sel.N:
+                return self.n.acc if self.n else 0
+            case Sel.E:
+                return self.e.acc if self.e else 0
+            case Sel.S:
+                return self.s.acc if self.s else 0
+            case Sel.W:
+                return self.w.acc if self.w else 0            
+            case Sel.SAMPLE:
+                return sample
+            case Sel.CONST:  
+                return self.cfg.const
+            case Sel.SELF:   
+                return self.reg
+            case Sel.ZERO:   
+                return 0
+
+    def compute(self, sample):
+        pass
+
+
+class ArrayModelRef:
+    cycle: int = 0; p: Params; cfg: PEConfig; state: PEState
 
     def __init__(self, p: Params):
         self.p = p  # RefArrayModel parameters
@@ -79,7 +105,7 @@ class RefArrayModel:
             nxt[pe] = pe_step(self.p, cfg, self.state[pe], a, b, c)
         self.state = nxt                      # commit all at once
         self.cycle += 1
-        return {pe: s.reg for pe, s in self.state.items()}
+        return {pe: s.acc for pe, s in self.state.items()}
 
     def run(self, samples: List[int]) -> List[ArrayType[int]]:
         return [self.step(s) for s in samples]
