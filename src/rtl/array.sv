@@ -1,0 +1,103 @@
+module Array import lyra::*; #(
+    parameter int R = ROWS,
+    parameter int C = COLS,
+    parameter int OUT_SEL_W = (R * C > 1) ? $clog2(R * C) : 1,
+    parameter PEType GRID [R][C] = '{
+        '{PE_ALU, PE_MAC},
+        '{PE_MAC, PE_ALU}
+    }
+)(
+    // clk, reset, and enable
+    input  logic                    clk,
+    input  logic                    rst_n,
+    input  logic                    run_en,
+    // config
+    input  logic                    cfg_en,
+    input  logic                    cfg_in,
+    output logic                    cfg_out,
+    // data
+    input  InputBus                 sample_in,      // samples to PEs
+    input  logic [OUT_SEL_W-1:0]    out_sel,        // selects which PE drives the output
+    output OutputBus                result_out,     // output PE, saturated to OUTPUT WIDTH
+    output DataBus                  result_full     // full output (saturated to DATA WIDTH)
+);
+
+    localparam OutputBus OUT_MAX = OutputBus'({1'b0, {(OUT_W - 1){1'b1}}});
+    localparam OutputBus OUT_MIN = OutputBus'({1'b1, {(OUT_W - 1){1'b0}}});
+
+    DataBus pe_out [R][C];
+    logic [MAX_CFG_W-1:0] cfg_grid [R][C]; // placeholder for your serial config chain
+
+    genvar r, c;
+    generate
+        for (r = 0 ; r < R ; r = r + 1) begin : gen_row
+            for (c = 0 ; c < C ; c = c + 1) begin : gen_col
+                // local neighbors (wires)
+                DataBus n_wire, e_wire, s_wire, w_wire;
+                InputBus samp_wire;
+
+                if (r == 0)     assign n_wire = '0; else assign n_wire = pe_out[r-1][c]; // NORTH
+                if (r == R - 1) assign s_wire = '0; else assign s_wire = pe_out[r+1][c]; // SOUTH
+                if (c == 0)     assign w_wire = '0; else assign w_wire = pe_out[r][c-1]; // WEST
+                if (c == C - 1) assign e_wire = '0; else assign e_wire = pe_out[r][c+1]; // EAST
+
+                if (SAMPLE_PES == SAMPLE_ALL || r == 0 || r == R-1 || c == 0 || c == C-1) begin
+                    assign samp_wire = sample_in;
+                end else begin
+                    assign samp_wire = '0;
+                end
+
+                // generate PEs
+                if (GRID[r][c] == PE_ALU) begin : gen_alu
+                    alu_pe u_pe (
+                        .clk       (clk),
+                        .rst_n     (rst_n),
+                        .run_en    (run_en),
+                        .cfg       (ALUCfg'(cfg_grid[r][c][ALU_CFG_W-1:0])),
+                        .sample_in (samp_wire),
+                        .n_in      (n_wire),
+                        .e_in      (e_wire),
+                        .s_in      (s_wire),
+                        .w_in      (w_wire),
+                        .out       (pe_out[r][c])
+                    );
+                end else begin : gen_mac
+                    mac_pe u_pe (
+                        .clk       (clk),
+                        .rst_n     (rst_n),
+                        .run_en    (run_en),
+                        .cfg       (MACCfg'(cfg_grid[r][c][MAC_CFG_W-1:0])),
+                        .sample_in (samp_wire),
+                        .n_in      (n_wire),
+                        .e_in      (e_wire),
+                        .s_in      (s_wire),
+                        .w_in      (w_wire),
+                        .out       (pe_out[r][c])
+                    );
+                end
+            end
+        end
+    endgenerate
+
+    // Output MUX across all PEs (row-major indexing: idx = r * C + c)
+    always_comb begin
+        result_full = '0;
+        for (int i = 0; i < R; i++) begin
+            for (int j = 0; j < C; j++) begin
+                if (out_sel == OUT_SEL_W'(i * C + j)) begin
+                    result_full = pe_out[i][j];
+                end
+            end
+        end
+
+        // Saturate DataBus down to OutputBus
+        if (result_full > DataBus'(OUT_MAX)) begin
+            result_out = OUT_MAX;
+        end else if (result_full < DataBus'(OUT_MIN)) begin
+            result_out = OUT_MIN;
+        end else begin
+            result_out = OutputBus'(result_full[OUT_W-1:0]);
+        end
+    end
+
+endmodule

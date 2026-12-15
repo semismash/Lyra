@@ -21,6 +21,7 @@ package lyra;
 
     typedef logic signed [IN_W - 1 : 0]   InputBus;
     typedef logic signed [DATA_W - 1 : 0] DataBus;
+    typedef logic signed [OUT_W - 1 : 0]  OutputBus;
 
     typedef logic signed [DATA_W : 0]     SumBus;    // one extra bit so an add/sub overflow is visible before saturating
     typedef logic signed [2*IN_W - 1 : 0] ProdBus;   // exact IN_W x IN_W signed product (for the MAC)
