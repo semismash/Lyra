@@ -63,9 +63,9 @@ class PERef:
     cfg: PEConfig; state: PEState
     n: PEState | None; e: PEState | None; s: PEState | None; w: PEState | None
 
-    def __init__(self, cfg: PEConfig, p: Params):     # [changed] takes Params: needed for the saturation width
+    def __init__(self, cfg: PEConfig, p: Params):
         self.cfg = cfg; self.p = p; self.state = PEState()
-        self.n = self.e = self.s = self.w = None      # [changed] wired later by ArrayModelRef.load_cfg
+        self.n = self.e = self.s = self.w = None
         self._next = 0
 
     def read(self, sel: Sel, sample: int) -> int:
@@ -95,12 +95,12 @@ class PERef:
         b = self.read(self.cfg.sel_b, sample)
         c = self.read(self.cfg.sel_c, sample)
         out = self.execute(a, b, c)
-        if out is None:                               # [changed] an op this PE type doesn't implement
+        if out is None:
             raise ValueError(f"{type(self).__name__} cannot execute {self.cfg.op}")
-        self._next = sat(out, self.p.data_w)          # [changed] every result saturates to the data width
+        self._next = sat(out, self.p.data_w)
 
     def commit(self):
-        self.state.acc = self._next                   # [changed] update in place so neighbour references stay valid
+        self.state.acc = self._next
 
 # ALU PE
 class AluPERef(PERef):
@@ -132,16 +132,16 @@ class AluPERef(PERef):
 class MacPERef(PERef):
 
     def product(self, a, b) -> int:
-        return sra(a * b, self.cfg.shift)             # [changed] exact multiply, then arithmetic shift (floor)
+        return sra(a * b, self.cfg.shift)
 
     def execute(self, a, b, c) -> int | None:
         match self.cfg.op:
             case Op.MUL:
                 return self.product(a, b)
             case Op.MULADD:
-                return self.product(a, b) + c         # product is shifted BEFORE adding c
+                return self.product(a, b) + c
             case Op.MAC:
-                return self.product(a, b) + self.state.acc   # [changed] was self.state.reg
+                return self.product(a, b) + self.state.acc
             case _:
                 return None
 
@@ -156,7 +156,7 @@ class ArrayModelRef:
         self.pe_array = {}  # clear array upon loading a new configuration
         for loc, cfg in cfgs.items():
             cls = MacPERef if cfg.op in (Op.MUL, Op.MULADD, Op.MAC) else AluPERef
-            self.pe_array[loc] = cls(cfg, self.p)     # [changed] pass Params
+            self.pe_array[loc] = cls(cfg, self.p)     # pass Params
         for (r, c), pe in self.pe_array.items():      # wire neighbours; None at an edge reads as 0
             pe.n = self._state_at(r - 1, c)
             pe.s = self._state_at(r + 1, c)
