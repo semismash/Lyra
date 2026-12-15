@@ -2,8 +2,11 @@
 
 from dataclasses import dataclass, field
 from enum import Enum, auto
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, TypeAlias
 import json
+
+type ArrayLoc = Tuple[int, int]
+type ArrayType[T] = Dict[ArrayLoc, T]
 
 # Parameter class
 @dataclass(frozen=True)
@@ -45,4 +48,38 @@ class PEState:
     count: int = 0          # counts left (N)
     delay_left: int = 0     # delay counter (in cycles)
 
+# Reference Model for Array
+class RefArrayModel:
+    cycle: int; p: Params; cfg: PEConfig; state: PEState
 
+    def __init__(self, p: Params):
+        self.p = p  # RefArrayModel parameters
+        self.cfg: ArrayType[PEConfig] = {} # config array
+        self.state: ArrayType[PEState] = {} # state array
+        self.reset()
+
+    def reset(self) -> None:
+        self.state = {(r, c): PEState() for r in range(self.p.rows) for c in range(self.p.cols)}
+        self.cycle = 0
+
+    def load_cfg(self, cfg: PEConfig) -> None:
+        self.cfg = cfg
+
+    def operand(self, pe: ArrayLoc, sel: Sel, sample: int) -> int:
+        """TODO: map a Sel to a value. N/E/S/W read the neighbour's CURRENT register;
+        decide (from the spec) what an edge PE sees on a side with no neighbour."""
+        raise NotImplementedError
+
+    def step(self, sample: int) -> ArrayType[int]:
+        nxt = {}
+        for pe, cfg in self.cfg.items():
+            a = self.operand(pe, cfg.sel_a, sample)
+            b = self.operand(pe, cfg.sel_b, sample)
+            c = self.operand(pe, cfg.sel_c, sample)
+            nxt[pe] = pe_step(self.p, cfg, self.state[pe], a, b, c)
+        self.state = nxt                      # commit all at once
+        self.cycle += 1
+        return {pe: s.reg for pe, s in self.state.items()}
+
+    def run(self, samples: List[int]) -> List[ArrayType[int]]:
+        return [self.step(s) for s in samples]
