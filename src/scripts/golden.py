@@ -30,13 +30,10 @@ class Params:
     shift_w: int = 3
 
 # Config
-class Op(Enum):     # PE Ops
-    # ALU
+class AluOp(Enum):
     PASS = auto(); ADD = auto(); SUB = auto()
     AND = auto(); OR = auto(); XOR = auto()
     SRA = auto(); MIN = auto(); MAX = auto()
-    # MAC
-    MUL = auto(); MULADD = auto(); MAC = auto()
 
 class Sel(Enum):    # Select Input
     N = auto(); E = auto(); S = auto(); W = auto()
@@ -46,13 +43,21 @@ class Sel(Enum):    # Select Input
     ZERO = auto()
 
 @dataclass
-class PEConfig:
-    op: Op = Op.PASS
+class AluConfig:
+    op: AluOp = AluOp.PASS
+    sel_a: Sel = Sel.ZERO
+    sel_b: Sel = Sel.ZERO
+    const: int = 0
+
+@dataclass
+class MacConfig:
     sel_a: Sel = Sel.ZERO
     sel_b: Sel = Sel.ZERO
     sel_c: Sel = Sel.ZERO
     const: int = 0
     shift: int = 0
+
+type PEConfig = AluConfig | MacConfig
 
 @dataclass
 class PEState:
@@ -60,12 +65,12 @@ class PEState:
 
 # Reference Model for PE
 class PERef:
-    cfg: PEConfig; state: PEState
+    state: PEState
     n: PEState | None; e: PEState | None; s: PEState | None; w: PEState | None
 
     def __init__(self, cfg: PEConfig, p: Params):
         self.cfg = cfg; self.p = p; self.state = PEState()
-        self.n = self.e = self.s = self.w = None
+        self.n = self.e = self.s = self.w = None      # wired later by ArrayModelRef.load_cfg
         self._next = 0
 
     def read(self, sel: Sel, sample: int) -> int:
@@ -87,63 +92,60 @@ class PERef:
             case Sel.ZERO:
                 return 0
 
-    def execute(self, a: int, b: int, c: int) -> int | None:
+    def fetch(self, sample: int) -> tuple:
+        raise NotImplementedError
+
+    def execute(self, *ops: int) -> int:
         raise NotImplementedError
 
     def compute(self, sample):
-        a = self.read(self.cfg.sel_a, sample)
-        b = self.read(self.cfg.sel_b, sample)
-        c = self.read(self.cfg.sel_c, sample)
-        out = self.execute(a, b, c)
-        if out is None:
-            raise ValueError(f"{type(self).__name__} cannot execute {self.cfg.op}")
-        self._next = sat(out, self.p.data_w)
+        self._next = sat(self.execute(*self.fetch(sample)), self.p.data_w)   # every result saturates to data_w
 
     def commit(self):
-        self.state.acc = self._next
+        self.state.acc = self._next                    # update in place so neighbour references stay valid
 
 # ALU PE
 class AluPERef(PERef):
+    cfg: AluConfig
 
-    def execute(self, a, b, c) -> int | None :
+    def fetch(self, sample):
+        return self.read(self.cfg.sel_a, sample), self.read(self.cfg.sel_b, sample)
+
+    def execute(self, a, b) -> int:
         match self.cfg.op:
-            case Op.PASS:
+            case AluOp.PASS:
                 return a
-            case Op.ADD:
+            case AluOp.ADD:
                 return a + b
-            case Op.SUB:
+            case AluOp.SUB:
                 return a - b
-            case Op.AND:
+            case AluOp.AND:
                 return a & b
-            case Op.OR:
+            case AluOp.OR:
                 return a | b
-            case Op.XOR:
+            case AluOp.XOR:
                 return a ^ b
-            case Op.SRA:
+            case AluOp.SRA:
                 return a >> b
-            case Op.MIN:
+            case AluOp.MIN:
                 return min(a, b)
-            case Op.MAX:
+            case AluOp.MAX:
                 return max(a, b)
             case _:
-                return None
+                raise ValueError(f"unknown ALU op {self.cfg.op}")
 
 # MAC PE
 class MacPERef(PERef):
+    cfg: MacConfig
 
-    def product(self, a, b) -> int:
-        return sra(a * b, self.cfg.shift)
+    def fetch(self, sample): 
+        a = sat(self.read(self.cfg.sel_a, sample), self.p.in_w)
+        b = sat(self.read(self.cfg.sel_b, sample), self.p.in_w)
+        c = self.read(self.cfg.sel_c, sample)          # C is a full data_w value
+        return a, b, c
 
-    def execute(self, a, b, c) -> int | None:
-        match self.cfg.op:
-            case Op.MUL:
-                return self.product(a, b)
-            case Op.MULADD:
-                return self.product(a, b) + c
-            case Op.MAC:
-                return self.product(a, b) + self.state.acc
-            case _:
-                return None
+    def execute(self, a, b, c) -> int:                 # the only MAC operation
+        return sra(a * b, self.cfg.shift) + c          # product is shifted BEFORE adding c
 
 # PE Array Reference Model
 class ArrayModelRef:
@@ -155,8 +157,8 @@ class ArrayModelRef:
     def load_cfg(self, cfgs: ArrayType[PEConfig]) -> None:
         self.pe_array = {}  # clear array upon loading a new configuration
         for loc, cfg in cfgs.items():
-            cls = MacPERef if cfg.op in (Op.MUL, Op.MULADD, Op.MAC) else AluPERef
-            self.pe_array[loc] = cls(cfg, self.p)     # pass Params
+            cls = MacPERef if isinstance(cfg, MacConfig) else AluPERef
+            self.pe_array[loc] = cls(cfg, self.p)
         for (r, c), pe in self.pe_array.items():      # wire neighbours; None at an edge reads as 0
             pe.n = self._state_at(r - 1, c)
             pe.s = self._state_at(r + 1, c)
@@ -181,3 +183,4 @@ class ArrayModelRef:
 
     def run(self, samples: List[int]) -> List[ArrayType[int]]:
         return [self.step(s) for s in samples]
+    

@@ -1,5 +1,5 @@
 # verification of the golden model with small programs whose answers can be checked by hand
-# run with:  python -m unittest discover -s scripts -v     (or: pytest scripts)
+# run with:  python -m unittest discover -s src/scripts -v     (or: pytest src/scripts)
 
 import dataclasses
 import json
@@ -12,12 +12,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from golden import (  # noqa: E402
+    AluConfig, AluOp, AluPERef, ArrayModelRef, MacConfig, MacPERef, Params, PEConfig, Sel,
+)
 from kernels import (  # noqa: E402
     U_PATH, default_kernels, delay_line, edge_probe, fir, first_difference,
     running_max, running_min, sel_toward, weighted_sum,
-)
-from golden import (  # noqa: E402
-    AluPERef, ArrayModelRef, Op, Params, PEConfig, Sel,
 )
 from runner import check, run_kernel, write_vector  # noqa: E402
 
@@ -46,7 +46,7 @@ class HandTraces(unittest.TestCase):
     def test_two_phase_commit_swaps(self):
         # two PEs reading each other must swap values; a sequential update would copy one into both
         m = ArrayModelRef(Params())
-        m.load_cfg({(0, 0): PEConfig(Op.PASS, Sel.E), (0, 1): PEConfig(Op.PASS, Sel.W)})
+        m.load_cfg({(0, 0): AluConfig(AluOp.PASS, Sel.E), (0, 1): AluConfig(AluOp.PASS, Sel.W)})
         m.pe_array[(0, 0)].state.acc = 3        # debug poke, tests only
         m.pe_array[(0, 1)].state.acc = 5
         s = m.step(0)
@@ -62,7 +62,8 @@ class HandTraces(unittest.TestCase):
 
 class Arithmetic(unittest.TestCase):
     def mul(self, x, const, shift=7, p=Params()):
-        return run_single(PEConfig(Op.MUL, Sel.SAMPLE, Sel.CONST, const=const, shift=shift), [x], p)[0]
+        # MUL is just a MAC PE with C = ZERO
+        return run_single(MacConfig(Sel.SAMPLE, Sel.CONST, Sel.ZERO, const=const, shift=shift), [x], p)[0]
 
     def test_q17_half_times_half(self):
         self.assertEqual(self.mul(64, 64), 32)                    # 0.5 * 0.5 = 0.25
@@ -79,7 +80,7 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual(self.mul(-128, -128, p=Params(data_w=8)), 127)
 
     def test_product_shifted_before_adding_c(self):
-        cfg = PEConfig(Op.MULADD, Sel.SAMPLE, Sel.CONST, Sel.SELF, const=1, shift=7)
+        cfg = MacConfig(Sel.SAMPLE, Sel.CONST, Sel.SELF, const=1, shift=7)
         # c = 0 first step, then self. Each product floor(-3/128) = -1 is shifted BEFORE the add
         self.assertEqual(run_single(cfg, [-3, -3, -3]), [-1, -2, -3])
 
@@ -90,10 +91,76 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual(down, [-16256, -32512, -32768, -32768])
 
     def test_sub_saturates(self):
-        cfg = PEConfig(Op.SUB, Sel.ZERO, Sel.SAMPLE)
+        cfg = AluConfig(AluOp.SUB, Sel.ZERO, Sel.SAMPLE)
         self.assertEqual(run_single(cfg, [127]), [-127])
-        cfg = PEConfig(Op.SUB, Sel.SELF, Sel.SAMPLE)
+        cfg = AluConfig(AluOp.SUB, Sel.SELF, Sel.SAMPLE)
         self.assertEqual(run_single(cfg, [127] * 300)[-1], -32768)  # keeps subtracting, clamps
+
+
+class EightByEightMultiplier(unittest.TestCase):
+    """A and B narrow to in_w bits with saturation before the multiply; C stays full width."""
+
+    def narrowing_pair(self, const, samples):
+        # PE(0,0) accumulates the samples into a wide (16-bit) value; PE(0,1) multiplies it by const
+        m = ArrayModelRef(Params())
+        m.load_cfg({
+            (0, 0): AluConfig(AluOp.ADD, Sel.SELF, Sel.SAMPLE),
+            (0, 1): MacConfig(Sel.W, Sel.CONST, Sel.ZERO, const=const, shift=7),
+        })
+        return [step[(0, 1)] for step in m.run(samples)]
+
+    def test_wide_positive_operand_saturates_to_127(self):
+        # accumulator reads 0, 127, 254, 381 -> A is 0, 127, 127, 127 (a wrap would give 254 -> -2)
+        self.assertEqual(self.narrowing_pair(64, [127] * 4), [0, 63, 63, 63])
+
+    def test_wide_negative_operand_saturates_to_minus_128(self):
+        self.assertEqual(self.narrowing_pair(64, [-128] * 4), [0, -64, -64, -64])
+
+    def test_same_rules_apply_to_operand_b(self):
+        # wide value on B instead of A: const sits on A, the accumulator comes in through W on B
+        def run_b(samples):
+            m = ArrayModelRef(Params())
+            m.load_cfg({
+                (0, 0): AluConfig(AluOp.ADD, Sel.SELF, Sel.SAMPLE),
+                (0, 1): MacConfig(Sel.CONST, Sel.W, Sel.ZERO, const=64, shift=7),
+            })
+            return [step[(0, 1)] for step in m.run(samples)]
+        self.assertEqual(run_b([127] * 4), [0, 63, 63, 63])
+        self.assertEqual(run_b([-128] * 4), [0, -64, -64, -64])
+
+    def test_c_is_not_narrowed(self):
+        # PE(0,0) builds a wide accumulator (127, 254, 381, ...); PE(0,1) passes it through C unchanged.
+        # If C were narrowed to 8 bits the 254 and 381 would come out as 127.
+        m = ArrayModelRef(Params())
+        m.load_cfg({
+            (0, 0): AluConfig(AluOp.ADD, Sel.SELF, Sel.SAMPLE),
+            (0, 1): MacConfig(Sel.ZERO, Sel.ZERO, Sel.W),
+        })
+        outs = [step[(0, 1)] for step in m.run([127] * 4)]
+        self.assertEqual(outs, [0, 127, 254, 381])
+
+
+class MacSubsumesOtherOps(unittest.TestCase):
+    """With no opcode the MAC PE still covers MUL, PASS and ADD through its selects."""
+
+    def test_mul(self):
+        cfg = MacConfig(Sel.SAMPLE, Sel.CONST, Sel.ZERO, const=3, shift=0)
+        self.assertEqual(run_single(cfg, [5, -4]), [15, -12])
+
+    def test_pass_through_c(self):
+        cfg = MacConfig(Sel.ZERO, Sel.ZERO, Sel.SAMPLE)
+        self.assertEqual(run_single(cfg, [5, -4, 100]), [5, -4, 100])
+
+    def test_add_with_const_one(self):
+        # A*1 + C with shift 0 is a plain add: here a running sum of the samples
+        cfg = MacConfig(Sel.SAMPLE, Sel.CONST, Sel.SELF, const=1, shift=0)
+        self.assertEqual(run_single(cfg, [1, 2, 3, 4]), [1, 3, 6, 10])
+
+    def test_pe_class_follows_config_type(self):
+        m = ArrayModelRef(Params())
+        m.load_cfg({(0, 0): AluConfig(), (0, 1): MacConfig()})
+        self.assertIsInstance(m.pe_array[(0, 0)], AluPERef)
+        self.assertIsInstance(m.pe_array[(0, 1)], MacPERef)
 
 
 class Kernels(unittest.TestCase):
@@ -132,14 +199,6 @@ class Kernels(unittest.TestCase):
                 expected = expected or outs
                 self.assertEqual(outs, expected, f"path {path}")
         self.assertEqual(used, {Sel.N, Sel.E, Sel.S, Sel.W})
-
-    def test_mac_equals_muladd_with_self(self):
-        # Op.MAC is redundant with MULADD + C=SELF; they must behave identically
-        rng = random.Random(3)
-        xs = rand_q17(rng, 30)
-        a = run_kernel(weighted_sum(77), xs)
-        b = run_kernel(weighted_sum(77, use_muladd=True), xs)
-        self.assertEqual(a.trace, b.trace)
 
     def test_running_max_min_start_from_reset_zero(self):
         self.assertEqual(check(running_max(), [-5, -3, -9]).outputs, [0, 0, 0])   # quirk of reset value 0
@@ -201,9 +260,9 @@ class ModelContract(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_kernel(fir([1, 0, 0, 0], shift=8), [1])       # shift does not fit in shift_w bits
 
-    def test_op_on_wrong_pe_type_raises(self):
+    def test_unknown_alu_op_raises(self):
         with self.assertRaises(ValueError):
-            AluPERef(PEConfig(Op.MUL), Params()).compute(0)
+            AluPERef(AluConfig(op=None), Params()).compute(0)
 
     def test_vector_export_roundtrip(self):
         k = fir([64, 32, -16, 8])
@@ -212,10 +271,15 @@ class ModelContract(unittest.TestCase):
             path = Path(d) / "fir4.json"
             write_vector(k, xs, path)
             vec = json.loads(path.read_text())
+            write_vector(first_difference(), xs, Path(d) / "diff.json")
+            alu_vec = json.loads((Path(d) / "diff.json").read_text())
         self.assertEqual(vec["samples"], xs)
         self.assertEqual(vec["expected_out"], k.reference(xs))
         self.assertEqual(vec["expected_cycles"], len(xs))
         self.assertEqual(len(vec["expected_trace"]), len(xs))
+        self.assertEqual(vec["config"]["0,0"]["kind"], "mac")
+        self.assertEqual(alu_vec["config"]["0,1"], {"kind": "alu", "op": "SUB", "sel_a": "SAMPLE",
+                                                    "sel_b": "W", "const": 0})
 
 
 if __name__ == "__main__":

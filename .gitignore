@@ -69,3 +69,5 @@ Testing/
 
 # project
 local/
+vectors/
+__pycache__/

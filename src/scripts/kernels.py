@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Callable, Dict, List
 
 from golden import (
-    ArrayLoc, ArrayType, Op, Params, PEConfig, Sel, sat, sra,
+    AluConfig, AluOp, ArrayLoc, ArrayType, MacConfig, Params, PEConfig, Sel, sat, sra,
 )
 
 # Walk around the 2x2 ring. Any 4 consecutive cells form a valid chain.
@@ -44,7 +44,7 @@ def fir(h: List[int], path: List[ArrayLoc] = U_PATH, p: Params = Params(), shift
     cfgs: ArrayType[PEConfig] = {}
     for i, loc in enumerate(path):
         sel_c = Sel.ZERO if i == 0 else sel_toward(loc, path[i - 1])
-        cfgs[loc] = PEConfig(Op.MULADD, Sel.SAMPLE, Sel.CONST, sel_c, const=taps[i], shift=shift)
+        cfgs[loc] = MacConfig(Sel.SAMPLE, Sel.CONST, sel_c, const=taps[i], shift=shift)
 
     def ref(xs: List[int]) -> List[int]:
         # y[n] = sum_k floor(h[k]*x[n-k] / 2^shift), saturated. Assumes the partial sums
@@ -63,13 +63,10 @@ def fir(h: List[int], path: List[ArrayLoc] = U_PATH, p: Params = Params(), shift
 
 
 # --- reduction (single MAC accumulating) ---------------------------------------
-def weighted_sum(w: int, p: Params = Params(), shift: int = 7, use_muladd: bool = False) -> Kernel:
-    """acc += floor(w*x / 2^shift) every cycle. Read the result at the cycle you choose.
-    use_muladd=True builds the same thing as MULADD with C = SELF (MAC is redundant with it)."""
-    if use_muladd:
-        cfg = PEConfig(Op.MULADD, Sel.SAMPLE, Sel.CONST, Sel.SELF, w, shift)
-    else:
-        cfg = PEConfig(Op.MAC, Sel.SAMPLE, Sel.CONST, Sel.ZERO, w, shift)
+def weighted_sum(w: int, p: Params = Params(), shift: int = 7) -> Kernel:
+    """acc += floor(w*x / 2^shift) every cycle (a MAC PE with C = SELF).
+    Read the result at the cycle you choose."""
+    cfg = MacConfig(Sel.SAMPLE, Sel.CONST, Sel.SELF, w, shift)
 
     def ref(xs: List[int]) -> List[int]:
         acc, out = 0, []
@@ -78,13 +75,13 @@ def weighted_sum(w: int, p: Params = Params(), shift: int = 7, use_muladd: bool 
             out.append(acc)
         return out
 
-    return Kernel("weighted_sum" + ("_muladd" if use_muladd else ""), p, {(0, 0): cfg}, (0, 0), ref,
+    return Kernel("weighted_sum", p, {(0, 0): cfg}, (0, 0), ref,
                   "single-PE accumulate; no per-PE counters, the host reads at a known cycle")
 
 
 # --- ALU kernels ----------------------------------------------------------------
 def running_max(p: Params = Params()) -> Kernel:
-    cfg = PEConfig(Op.MAX, Sel.SAMPLE, Sel.SELF, Sel.ZERO)
+    cfg = AluConfig(AluOp.MAX, Sel.SAMPLE, Sel.SELF)
 
     def ref(xs):
         acc, out = 0, []                  # register resets to 0, so the max is at least 0
@@ -97,7 +94,7 @@ def running_max(p: Params = Params()) -> Kernel:
 
 
 def running_min(p: Params = Params()) -> Kernel:
-    cfg = PEConfig(Op.MIN, Sel.SAMPLE, Sel.SELF, Sel.ZERO)
+    cfg = AluConfig(AluOp.MIN, Sel.SAMPLE, Sel.SELF)
 
     def ref(xs):
         acc, out = 0, []
@@ -112,8 +109,8 @@ def running_min(p: Params = Params()) -> Kernel:
 def first_difference(p: Params = Params()) -> Kernel:
     """y[t] = x[t] - x[t-1]: PE(0,0) delays the sample by one hop, PE(0,1) subtracts it."""
     cfgs = {
-        (0, 0): PEConfig(Op.PASS, Sel.SAMPLE),
-        (0, 1): PEConfig(Op.SUB, Sel.SAMPLE, sel_b=Sel.W),
+        (0, 0): AluConfig(AluOp.PASS, Sel.SAMPLE),
+        (0, 1): AluConfig(AluOp.SUB, Sel.SAMPLE, Sel.W),
     }
 
     def ref(xs):
@@ -132,7 +129,7 @@ def delay_line(path: List[ArrayLoc] = U_PATH, p: Params = Params()) -> Kernel:
     cfgs: ArrayType[PEConfig] = {}
     for i, loc in enumerate(path):
         a = Sel.SAMPLE if i == 0 else sel_toward(loc, path[i - 1])
-        cfgs[loc] = PEConfig(Op.PASS, a)
+        cfgs[loc] = AluConfig(AluOp.PASS, a)
     d = len(path) - 1
 
     def ref(xs):
@@ -143,7 +140,7 @@ def delay_line(path: List[ArrayLoc] = U_PATH, p: Params = Params()) -> Kernel:
 
 def edge_probe(sel: Sel, p: Params = Params()) -> Kernel:
     """A lone PE adds `sel` to the sample. A side with no neighbour must read 0."""
-    cfg = PEConfig(Op.ADD, Sel.SAMPLE, sel)
+    cfg = AluConfig(AluOp.ADD, Sel.SAMPLE, sel)
 
     def ref(xs):
         return [sat(x, p.data_w) for x in xs]       # the probed side contributes 0
@@ -156,7 +153,6 @@ def default_kernels() -> Dict[str, Kernel]:
     ks = [
         fir([64, 32, -16, 8]),
         weighted_sum(64),
-        weighted_sum(64, use_muladd=True),
         running_max(),
         running_min(),
         first_difference(),

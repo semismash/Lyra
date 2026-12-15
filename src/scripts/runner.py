@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
+from golden import AluConfig, ArrayLoc, ArrayModelRef, ArrayType, MacConfig
 from kernels import Kernel, default_kernels
-from golden import ArrayLoc, ArrayModelRef, ArrayType
 
 
 @dataclass
@@ -35,7 +35,7 @@ def check_inputs(k: Kernel, samples: List[int]) -> None:
     for loc, cfg in k.cfgs.items():
         if not _fits(cfg.const, k.p.in_w):
             raise ValueError(f"const {cfg.const} at PE{loc} does not fit in {k.p.in_w} signed bits")
-        if not 0 <= cfg.shift < (1 << k.p.shift_w):
+        if isinstance(cfg, MacConfig) and not 0 <= cfg.shift < (1 << k.p.shift_w):
             raise ValueError(f"shift {cfg.shift} at PE{loc} does not fit in {k.p.shift_w} bits")
 
 
@@ -75,15 +75,22 @@ def show_trace(k: Kernel, res: Result) -> str:
     return "\n".join(lines)
 
 
+def cfg_to_json(cfg) -> dict:
+    if isinstance(cfg, MacConfig):
+        return {"kind": "mac", "sel_a": cfg.sel_a.name, "sel_b": cfg.sel_b.name, "sel_c": cfg.sel_c.name,
+                "const": cfg.const, "shift": cfg.shift}
+    assert isinstance(cfg, AluConfig)
+    return {"kind": "alu", "op": cfg.op.name, "sel_a": cfg.sel_a.name, "sel_b": cfg.sel_b.name,
+            "const": cfg.const}
+
+
 def write_vector(k: Kernel, samples: List[int], path: Path) -> None:
     """One shared test vector: replayed later against cocotb, the FPGA, gate-level sim."""
     res = check(k, samples)
     vec = {
         "kernel": k.name,
         "params": vars(k.p),
-        "config": {f"{r},{c}": {"op": cfg.op.name, "sel_a": cfg.sel_a.name, "sel_b": cfg.sel_b.name,
-                                 "sel_c": cfg.sel_c.name, "const": cfg.const, "shift": cfg.shift}
-                   for (r, c), cfg in sorted(k.cfgs.items())},
+        "config": {f"{r},{c}": cfg_to_json(cfg) for (r, c), cfg in sorted(k.cfgs.items())},
         "out_pe": list(k.out_loc),
         "samples": res.samples,
         "expected_out": res.expected,
