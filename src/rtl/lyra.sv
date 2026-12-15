@@ -1,17 +1,31 @@
 // lyra.sv - shared parameters, types and config layouts for Lyra
+
 package lyra;
 
     // WIDTHS
     parameter int IN_W     = 8;               // sample, const and multiplier operand width
-    parameter int DATA_W   = 16;              // register / link / accumulator width (chip default); modules should take their own DATA_W parameter; defaulting to this, so the FPGA instance can use 32
+
+    // define LYRA_FPGA (-DLYRA_FPGA / +define+LYRA_FPGA) for the 32-bit FPGA build; the default is the 16-bit chip build. Modules no longer take their own DATA_W parameter, they use DataBus.
+    `ifdef LYRA_FPGA
+    parameter int DATA_W   = 32;              // register / link / accumulator width (FPGA build)
+    `else
+    parameter int DATA_W   = 16;              // register / link / accumulator width (chip build)
+    `endif
+
     parameter int OUT_W    = IN_W;            // result bus width (saturating narrow at the array edge)
     parameter int SHIFT_W  = $clog2(IN_W);    // max shift is IN_W - 1
     parameter int CONST_W  = IN_W;
     parameter int SEL_W    = 3;               // 8 operand sources
     parameter int ALU_OP_W = 3;
+    parameter int SRA_W    = $clog2(DATA_W);  // width of the SRA shift amount (low bits of B), 4 at 16-bit and 5 at 32-bit
 
     typedef logic signed [IN_W - 1 : 0]   InputBus;
     typedef logic signed [DATA_W - 1 : 0] DataBus;
+
+    typedef logic signed [DATA_W : 0]     SumBus;    // one extra bit so an add/sub overflow is visible before saturating
+    typedef logic signed [2*IN_W - 1 : 0] ProdBus;   // exact IN_W x IN_W signed product (for the MAC)
+    parameter DataBus DATA_MAX = DataBus'({1'b0, {(DATA_W - 1){1'b1}}});   // largest DataBus value
+    parameter DataBus DATA_MIN = DataBus'({1'b1, {(DATA_W - 1){1'b0}}});   // smallest DataBus value
 
     // ARRAY
     parameter int ROWS = 2;
@@ -52,11 +66,11 @@ package lyra;
 
     // Config layouts (first field is the MSB)
     typedef struct packed {
-        ALUOp       op;       // 4
+        ALUOp       op;       // 3 bits
         InputSel    sel_a;    // 3
         InputSel    sel_b;    // 3
         logic signed [CONST_W - 1 : 0] const_v; // 8
-    } ALUCfg;   // 18 bits
+    } ALUCfg;   // 17 bits
 
     typedef struct packed {
         InputSel    sel_a;    // 3
