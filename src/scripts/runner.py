@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
-from golden.kernels import Kernel, default_kernels
-from lyra_model import ArrayLoc, ArrayModelRef, ArrayType
+from kernels import Kernel, default_kernels
+from golden import ArrayLoc, ArrayModelRef, ArrayType
 
 
 @dataclass

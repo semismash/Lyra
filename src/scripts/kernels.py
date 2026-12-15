@@ -8,7 +8,7 @@
 from dataclasses import dataclass
 from typing import Callable, Dict, List
 
-from lyra_model import (
+from golden import (
     ArrayLoc, ArrayType, Op, Params, PEConfig, Sel, sat, sra,
 )
 

@@ -1,5 +1,5 @@
 # verification of the golden model with small programs whose answers can be checked by hand
-# run with:  python -m unittest discover -s src/tests -v     (or: pytest src/tests)
+# run with:  python -m unittest discover -s scripts -v     (or: pytest scripts)
 
 import dataclasses
 import json
@@ -10,16 +10,16 @@ import unittest
 from fractions import Fraction
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "golden"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from golden.kernels import (  # noqa: E402
+from kernels import (  # noqa: E402
     U_PATH, default_kernels, delay_line, edge_probe, fir, first_difference,
     running_max, running_min, sel_toward, weighted_sum,
 )
-from lyra_model import (  # noqa: E402
+from golden import (  # noqa: E402
     AluPERef, ArrayModelRef, Op, Params, PEConfig, Sel,
 )
-from golden.runner import check, run_kernel, write_vector  # noqa: E402
+from runner import check, run_kernel, write_vector  # noqa: E402
 
 
 def rand_q17(rng: random.Random, n: int):
