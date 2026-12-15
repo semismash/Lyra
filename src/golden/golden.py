@@ -48,7 +48,7 @@ class PEState:
 
 # Reference Model for PE
 class PERef:
-    pe_loc: ArrayLoc; cfg: PEConfig; state: PEState
+    cfg: PEConfig; state: PEState
     n: PEState; e: PEState; s: PEState; w: PEState 
 
     def __init__(self, cfg: PEConfig):
@@ -124,36 +124,37 @@ class MacPERef(PERef):
 
 # PE Array Reference Model
 class ArrayModelRef:
-    cycle: int = 0; p: Params; cfg: PEConfig; state: PEState
-
     def __init__(self, p: Params):
-        self.p = p  # RefArrayModel parameters
-        self.cfg: ArrayType[PEConfig] = {} # config array
-        self.state: ArrayType[PEState] = {} # state array
-        self.reset()
-
-    def reset(self) -> None:
-        self.state = {(r, c): PEState() for r in range(self.p.rows) for c in range(self.p.cols)}
+        self.p = p
+        self.pe_array: ArrayType[PERef] = {}
         self.cycle = 0
 
-    def load_cfg(self, cfg: PEConfig) -> None:
-        self.cfg = cfg
+    def load_cfg(self, cfgs: ArrayType[PEConfig]) -> None:
+        self.pe_array = {}  # clear array upon loading a new configuration
+        for loc, cfg in cfgs.items():
+            cls = MacPERef if cfg.op in (Op.MUL, Op.MULADD, Op.MAC) else AluPERef
+            self.pe_array[loc] = cls(cfg)
+        for (r, c), pe in self.pe_array.items():      # wire neighbours; None at an edge reads as 0
+            pe.n = self._state_at(r - 1, c)
+            pe.s = self._state_at(r + 1, c)
+            pe.w = self._state_at(r, c - 1)
+            pe.e = self._state_at(r, c + 1)
+        self.cycle = 0
 
-    def operand(self, pe: ArrayLoc, sel: Sel, sample: int) -> int:
-        """TODO: map a Sel to a value. N/E/S/W read the neighbour's CURRENT register;
-        decide (from the spec) what an edge PE sees on a side with no neighbour."""
-        raise NotImplementedError
+    def _state_at(self, r: int, c: int) -> PEState | None:
+        pe = self.pe_array.get((r, c))
+        return pe.state if pe else None
+
+    def reset(self) -> None:
+        for pe in self.pe_array.values():
+            pe.state.acc = 0
+        self.cycle = 0
 
     def step(self, sample: int) -> ArrayType[int]:
-        nxt = {}
-        for pe, cfg in self.cfg.items():
-            a = self.operand(pe, cfg.sel_a, sample)
-            b = self.operand(pe, cfg.sel_b, sample)
-            c = self.operand(pe, cfg.sel_c, sample)
-            nxt[pe] = pe_step(self.p, cfg, self.state[pe], a, b, c)
-        self.state = nxt                      # commit all at once
+        for pe in self.pe_array.values(): pe.compute(sample)   # all read the CURRENT accs
+        for pe in self.pe_array.values(): pe.commit()          # then all update together
         self.cycle += 1
-        return {pe: s.acc for pe, s in self.state.items()}
+        return {loc: pe.state.acc for loc, pe in self.pe_array.items()}
 
     def run(self, samples: List[int]) -> List[ArrayType[int]]:
         return [self.step(s) for s in samples]
