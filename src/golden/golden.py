@@ -19,10 +19,12 @@ class Params:
 
 # Config
 class Op(Enum):     # PE Ops
+    # ALU
     PASS = auto(); ADD = auto(); SUB = auto()
     AND = auto(); OR = auto(); XOR = auto()
     SRA = auto(); MIN = auto(); MAX = auto()
-    MUL = auto(); MULADD = auto()
+    # MAC
+    MUL = auto(); MULADD = auto(); MAC = auto()
 
 class Sel(Enum):    # Select Input
     N = auto(); E = auto(); S = auto(); W = auto()
@@ -44,7 +46,7 @@ class PEConfig:
 class PEState:
     acc: int = 0        # accumulator
 
-# Reference Model for PE & Array
+# Reference Model for PE
 class PERef:
     pe_loc: ArrayLoc; cfg: PEConfig; state: PEState
     n: PEState; e: PEState; s: PEState; w: PEState 
@@ -64,17 +66,63 @@ class PERef:
                 return self.w.acc if self.w else 0            
             case Sel.SAMPLE:
                 return sample
-            case Sel.CONST:  
+            case Sel.CONST:
                 return self.cfg.const
-            case Sel.SELF:   
+            case Sel.SELF:
                 return self.reg
-            case Sel.ZERO:   
+            case Sel.ZERO:
                 return 0
 
     def compute(self, sample):
-        pass
+        a = self.read(self.cfg.sel_a, sample)
+        b = self.read(self.cfg.sel_b, sample)
+        c = self.read(self.cfg.sel_c, sample)
+        self._next = self.execute(a, b, c)
 
+    def commit(self):
+        self.reg = self._next
 
+# ALU PE
+class AluPERef(PERef):
+
+    def execute(self, a, b, c) -> int | None :
+        match self.cfg.op:
+            case Op.PASS:
+                return a
+            case Op.ADD:
+                return a + b
+            case Op.SUB:
+                return a - b
+            case Op.AND:
+                return a & b
+            case Op.OR:
+                return a | b
+            case Op.XOR:
+                return a ^ b
+            case Op.SRA:
+                return a >> b
+            case Op.MIN:
+                return min(a, b)
+            case Op.MAX:
+                return max(a, b)
+            case _:
+                return None
+
+# MAC PE
+class MacPERef(PERef):
+
+    def execute(self, a, b, c) -> int | None:
+        match self.cfg.op:
+            case Op.MUL:
+                return a * b
+            case Op.MULADD:
+                return a * b + c
+            case Op.MAC:
+                return a * b + self.state.reg
+            case _:
+                return None
+
+# PE Array Reference Model
 class ArrayModelRef:
     cycle: int = 0; p: Params; cfg: PEConfig; state: PEState
 
