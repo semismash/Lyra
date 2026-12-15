@@ -8,7 +8,7 @@ package lyra;
     parameter int SHIFT_W  = $clog2(IN_W);    // max shift is IN_W - 1
     parameter int CONST_W  = IN_W;
     parameter int SEL_W    = 3;               // 8 operand sources
-    parameter int ALU_OP_W = 4;
+    parameter int ALU_OP_W = 3;
 
     typedef logic signed [IN_W - 1 : 0]   InputBus;
     typedef logic signed [DATA_W - 1 : 0] DataBus;
@@ -29,7 +29,6 @@ package lyra;
 
     // Encodings
     typedef enum logic [ALU_OP_W - 1 : 0] {
-        OP_PASS = 0,
         OP_ADD  = 1,
         OP_SUB  = 2,
         OP_AND  = 3,
@@ -37,7 +36,7 @@ package lyra;
         OP_XOR  = 5,
         OP_SRA  = 6,
         OP_MIN  = 7,
-        OP_MAX  = 8
+        OP_MAX  = 0
     } ALUOp;
 
     typedef enum logic [SEL_W - 1 : 0] {
