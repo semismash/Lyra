@@ -1,5 +1,6 @@
+// ALU PE
 module alu_pe import lyra::*; (
-    // input and clock
+    // clk, reset, and enable
     input  logic    clk,
     input  logic    rst_n,
     input  logic    run_en, // run enable for data register
