@@ -12,14 +12,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "golden"))
 
-from kernels import (  # noqa: E402
+from golden.kernels import (  # noqa: E402
     U_PATH, default_kernels, delay_line, edge_probe, fir, first_difference,
     running_max, running_min, sel_toward, weighted_sum,
 )
 from lyra_model import (  # noqa: E402
     AluPERef, ArrayModelRef, Op, Params, PEConfig, Sel,
 )
-from runner import check, run_kernel, write_vector  # noqa: E402
+from golden.runner import check, run_kernel, write_vector  # noqa: E402
 
 
 def rand_q17(rng: random.Random, n: int):
