@@ -71,6 +71,7 @@ module lyra_top import lyra::*; #(
 
     // array
     OutputBus result_out;
+    DataBus   result_full;
 
     pe_array u_array (
         .clk         (clk),
@@ -81,7 +82,7 @@ module lyra_top import lyra::*; #(
         .cfg_out     (cfg_out),
         .sample_in   (InputBus'(ui_in)),
         .result_out  (result_out),
-        .result_full ()
+        .result_full (result_full)
     );
 
     // outputs
@@ -91,6 +92,6 @@ module lyra_top import lyra::*; #(
 
     // unused inputs
     logic unused;
-    assign unused = &{ena, uio_in[7:4], 1'b0};
+    assign unused = &{ena, uio_in[7:4], result_full, 1'b0};
 
 endmodule

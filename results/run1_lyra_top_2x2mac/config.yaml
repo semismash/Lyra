@@ -1,0 +1,11 @@
+DESIGN_NAME: lyra_top
+VERILOG_FILES:
+  - dir::rtl/lyra.sv       # package first
+  - dir::rtl/cfg_shift.sv
+  - dir::rtl/alu.sv
+  - dir::rtl/mac.sv
+  - dir::rtl/array.sv
+  - dir::rtl/top.sv
+USE_SLANG: true
+CLOCK_PORT: clk
+CLOCK_PERIOD: 20

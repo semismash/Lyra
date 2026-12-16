@@ -2,10 +2,7 @@ module pe_array import lyra::*; #(
     parameter int R = ROWS,
     parameter int C = COLS,
     parameter int OUT_SEL_W = (R * C > 1) ? $clog2(R * C) : 1,
-    parameter PEType GRID [R][C] = '{
-        '{PE_MAC, PE_MAC},
-        '{PE_MAC, PE_MAC}
-    }
+    parameter logic [R*C-1:0] GRID_MAC = '1
 )(
     // clk, reset, and enable
     input  logic                    clk,
@@ -57,21 +54,21 @@ module pe_array import lyra::*; #(
                 DataBus n_wire, e_wire, s_wire, w_wire;
                 InputBus samp_wire;
 
-                if (r == 0)     assign n_wire = '0; else assign n_wire = pe_out[r-1][c]; // NORTH
-                if (r == R - 1) assign s_wire = '0; else assign s_wire = pe_out[r+1][c]; // SOUTH
-                if (c == 0)     assign w_wire = '0; else assign w_wire = pe_out[r][c-1]; // WEST
-                if (c == C - 1) assign e_wire = '0; else assign e_wire = pe_out[r][c+1]; // EAST
+                if (r == 0)     begin : gen_n_edge assign n_wire = '0; end else begin : gen_n_pe assign n_wire = pe_out[r-1][c]; end // NORTH
+                if (r == R - 1) begin : gen_s_edge assign s_wire = '0; end else begin : gen_s_pe assign s_wire = pe_out[r+1][c]; end // SOUTH
+                if (c == 0)     begin : gen_w_edge assign w_wire = '0; end else begin : gen_w_pe assign w_wire = pe_out[r][c-1]; end // WEST
+                if (c == C - 1) begin : gen_e_edge assign e_wire = '0; end else begin : gen_e_pe assign e_wire = pe_out[r][c+1]; end // EAST
 
-                if (SAMPLE_PES == SAMPLE_ALL || r == 0 || r == R-1 || c == 0 || c == C-1) begin
+                if (SAMPLE_PES == SAMPLE_ALL || r == 0 || r == R-1 || c == 0 || c == C-1) begin : gen_samp_on
                     assign samp_wire = sample_in;
-                end else begin
+                end else begin : gen_samp_off
                     assign samp_wire = '0;
                 end
 
                 assign pe_flat[IDX] = pe_out[r][c];
 
                 // generate PEs
-                if (GRID[r][c] == PE_ALU) begin : gen_alu
+                if (PEType'(GRID_MAC[IDX]) == PE_ALU) begin : gen_alu
                     logic [ALU_CFG_W-1:0] cfg_bits;
                     cfg_shift #(.W(ALU_CFG_W)) u_cfg (
                         .clk     (clk),
@@ -94,7 +91,6 @@ module pe_array import lyra::*; #(
                         .out       (pe_out[r][c])
                     );
                 end else begin : gen_mac
-                    // [changed] new: this PE's config register in the chain
                     logic [MAC_CFG_W-1:0] cfg_bits;
                     cfg_shift #(.W(MAC_CFG_W)) u_cfg (
                         .clk     (clk),
