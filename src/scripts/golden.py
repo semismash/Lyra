@@ -31,7 +31,7 @@ class Params:
 
 # Config
 class AluOp(Enum):
-    PASS = auto(); ADD = auto(); SUB = auto()
+    ADD = auto(); SUB = auto()
     AND = auto(); OR = auto(); XOR = auto()
     SRA = auto(); MIN = auto(); MAX = auto()
 
@@ -44,7 +44,7 @@ class Sel(Enum):    # Select Input
 
 @dataclass
 class AluConfig:
-    op: AluOp = AluOp.PASS
+    op: AluOp = AluOp.ADD
     sel_a: Sel = Sel.ZERO
     sel_b: Sel = Sel.ZERO
     const: int = 0
@@ -113,8 +113,6 @@ class AluPERef(PERef):
 
     def execute(self, a, b) -> int:
         match self.cfg.op:
-            case AluOp.PASS:
-                return a
             case AluOp.ADD:
                 return a + b
             case AluOp.SUB:
