@@ -31,16 +31,16 @@ class Params:
 
 # Config
 class AluOp(Enum):
-    ADD = auto(); SUB = auto()
-    AND = auto(); OR = auto(); XOR = auto()
-    SRA = auto(); MIN = auto(); MAX = auto()
+    ADD = 0; SUB = 1
+    AND = 2; OR = 3; XOR = 4
+    SRA = 5; MIN = 6; MAX = 7
 
 class Sel(Enum):    # Select Input
-    N = auto(); E = auto(); S = auto(); W = auto()
-    SAMPLE = auto()
-    CONST = auto()
-    SELF = auto()
-    ZERO = auto()
+    N = 1; E = 2; S = 3; W = 4
+    SAMPLE = 5
+    CONST = 6
+    SELF = 7
+    ZERO = 0
 
 @dataclass
 class AluConfig:

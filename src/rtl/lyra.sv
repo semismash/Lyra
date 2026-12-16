@@ -45,14 +45,14 @@ package lyra;
     // Encodings
     // an all-zero (reset) config is op 0 (OP_MAX) with SRC_ZERO on both operands, which outputs 0 for every op, so an unconfigured PE outputs 0
     typedef enum logic [ALU_OP_W - 1 : 0] {
-        OP_ADD  = 1,
-        OP_SUB  = 2,
-        OP_AND  = 3,
-        OP_OR   = 4,
-        OP_XOR  = 5,
-        OP_SRA  = 6,
-        OP_MIN  = 7,
-        OP_MAX  = 0
+        OP_ADD  = 0,
+        OP_SUB  = 1,
+        OP_AND  = 2,
+        OP_OR   = 3,
+        OP_XOR  = 4,
+        OP_SRA  = 5,
+        OP_MIN  = 6,
+        OP_MAX  = 7
     } ALUOp;
 
     typedef enum logic [SEL_W - 1 : 0] {
