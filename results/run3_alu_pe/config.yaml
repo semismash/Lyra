@@ -1,0 +1,7 @@
+DESIGN_NAME: alu_pe
+VERILOG_FILES:
+  - dir::../lyra/rtl/lyra.sv
+  - dir::../lyra/rtl/alu.sv
+USE_SLANG: true
+CLOCK_PORT: clk
+CLOCK_PERIOD: 20
