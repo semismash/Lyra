@@ -26,6 +26,10 @@ class Kernel:
     note: str = ""
 
 
+def pass_(sel: Sel, const: int = 0) -> AluConfig:
+    return AluConfig(AluOp.ADD, sel, Sel.ZERO, const)
+
+
 def sel_toward(dst: ArrayLoc, src: ArrayLoc) -> Sel:
     """Which input select on `dst` reads the register of the adjacent PE `src`."""
     d = (src[0] - dst[0], src[1] - dst[1])
@@ -63,7 +67,7 @@ def fir(h: List[int], path: List[ArrayLoc] = U_PATH, p: Params = Params(), shift
 
 
 # --- reduction (single MAC accumulating) ---------------------------------------
-def weighted_sum(w: int, p: Params = Params(), shift: int = 7) -> Kernel:
+def weighted_sum(w: int, p: Params = Params(), shift: int = 7, name: str = "weighted_sum") -> Kernel:
     """acc += floor(w*x / 2^shift) every cycle (a MAC PE with C = SELF).
     Read the result at the cycle you choose."""
     cfg = MacConfig(Sel.SAMPLE, Sel.CONST, Sel.SELF, w, shift)
@@ -75,7 +79,7 @@ def weighted_sum(w: int, p: Params = Params(), shift: int = 7) -> Kernel:
             out.append(acc)
         return out
 
-    return Kernel("weighted_sum", p, {(0, 0): cfg}, (0, 0), ref,
+    return Kernel(name, p, {(0, 0): cfg}, (0, 0), ref,
                   "single-PE accumulate; no per-PE counters, the host reads at a known cycle")
 
 
@@ -109,7 +113,7 @@ def running_min(p: Params = Params()) -> Kernel:
 def first_difference(p: Params = Params()) -> Kernel:
     """y[t] = x[t] - x[t-1]: PE(0,0) delays the sample by one hop, PE(0,1) subtracts it."""
     cfgs = {
-        (0, 0): AluConfig(AluOp.PASS, Sel.SAMPLE),
+        (0, 0): pass_(Sel.SAMPLE),
         (0, 1): AluConfig(AluOp.SUB, Sel.SAMPLE, Sel.W),
     }
 
@@ -124,12 +128,12 @@ def first_difference(p: Params = Params()) -> Kernel:
 
 # --- interconnect kernels --------------------------------------------------------
 def delay_line(path: List[ArrayLoc] = U_PATH, p: Params = Params()) -> Kernel:
-    """PASS chain: the sample enters path[0] and moves one hop per cycle.
+    """pass-through chain (ADD with B = ZERO): the sample enters path[0] and moves one hop per cycle.
     Output is the last PE: y[t] = x[t - (len(path) - 1)]."""
     cfgs: ArrayType[PEConfig] = {}
     for i, loc in enumerate(path):
         a = Sel.SAMPLE if i == 0 else sel_toward(loc, path[i - 1])
-        cfgs[loc] = AluConfig(AluOp.PASS, a)
+        cfgs[loc] = pass_(a)
     d = len(path) - 1
 
     def ref(xs):
@@ -148,6 +152,20 @@ def edge_probe(sel: Sel, p: Params = Params()) -> Kernel:
     return Kernel(f"edge_{sel.name}", p, {(0, 0): cfg}, (0, 0), ref, "edges and absent PEs read as 0")
 
 
+def mul_probe(const: int, shift: int, p: Params = Params()) -> Kernel:
+    """y = sat16(floor(const * x / 2^shift)): with const = -128 and x = -128 the register hits +16384 >> shift."""
+    cfg = MacConfig(Sel.SAMPLE, Sel.CONST, Sel.ZERO, const, shift)
+    return Kernel(f"mul_c{const}_s{shift}", p, {(0, 0): cfg}, (0, 0),
+                  lambda xs: [sat(sra(const * x, shift), p.data_w) for x in xs], "multiplier corners")
+
+
+def sra_probe(a: int = -128, p: Params = Params()) -> Kernel:
+    """y = a >> (x & (data_w-1)); x supplies B, so negative x and x >= 16 exercise the mask. ALU PE (needs GRID_MAC bit 0 = 0)."""
+    cfg = AluConfig(AluOp.SRA, Sel.CONST, Sel.SAMPLE, a)
+    return Kernel("sra_probe", p, {(0, 0): cfg}, (0, 0),
+                  lambda xs: [sra(a, x & (p.data_w - 1)) for x in xs], "shift amount is masked to log2(data_w) bits")
+
+
 # --- registry used by the runner / tests -----------------------------------------
 def default_kernels() -> Dict[str, Kernel]:
     ks = [
@@ -158,5 +176,10 @@ def default_kernels() -> Dict[str, Kernel]:
         first_difference(),
         delay_line(),
         edge_probe(Sel.N),
+        weighted_sum(127, shift=0, name="acc_sat_pos"),
+        weighted_sum(-128, shift=0, name="acc_sat_neg"),
+        mul_probe(-128, 0),
+        mul_probe(-128, 7),
+        sra_probe(),
     ]
     return {k.name: k for k in ks}

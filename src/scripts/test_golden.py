@@ -14,10 +14,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from golden import (  # noqa: E402
     AluConfig, AluOp, AluPERef, ArrayModelRef, MacConfig, MacPERef, Params, PEConfig, Sel,
+    cfg_width, config_stream, encode_cfg, narrow_out, out_sel_width,
 )
 from kernels import (  # noqa: E402
     U_PATH, default_kernels, delay_line, edge_probe, fir, first_difference,
-    running_max, running_min, sel_toward, weighted_sum,
+    pass_, running_max, running_min, sel_toward, weighted_sum,
 )
 from runner import check, run_kernel, write_vector  # noqa: E402
 
@@ -46,7 +47,7 @@ class HandTraces(unittest.TestCase):
     def test_two_phase_commit_swaps(self):
         # two PEs reading each other must swap values; a sequential update would copy one into both
         m = ArrayModelRef(Params())
-        m.load_cfg({(0, 0): AluConfig(AluOp.PASS, Sel.E), (0, 1): AluConfig(AluOp.PASS, Sel.W)})
+        m.load_cfg({(0, 0): pass_(Sel.E), (0, 1): pass_(Sel.W)})   # PASS is ADD with B = ZERO
         m.pe_array[(0, 0)].state.acc = 3        # debug poke, tests only
         m.pe_array[(0, 1)].state.acc = 5
         s = m.step(0)
@@ -210,6 +211,110 @@ class Kernels(unittest.TestCase):
         xs = [1, -2, 3, 100]
         for sel in (Sel.N, Sel.E, Sel.S, Sel.W):
             self.assertEqual(check(edge_probe(sel), xs).outputs, xs, sel)
+
+
+class SraMask(unittest.TestCase):
+    def sra_of(self, a, b, p=Params()):
+        cfg = AluConfig(AluOp.SRA, Sel.CONST, Sel.SAMPLE, const=a)   # a from const, b from the sample
+        return run_single(cfg, [b], p)[0]
+
+    def test_in_range_shifts(self):
+        self.assertEqual(self.sra_of(-128, 3), -16)
+        self.assertEqual(self.sra_of(127, 7), 0)
+        self.assertEqual(self.sra_of(-128, 7), -1)
+
+    def test_shift_uses_low_four_bits_at_16(self):
+        self.assertEqual(self.sra_of(-128, -1), -1)    # -1 & 15 = 15 -> a >> 15 = -1 (a < 0)
+        self.assertEqual(self.sra_of(100, -1), 0)      # 100 >> 15 = 0
+        self.assertEqual(self.sra_of(64, 16), 64)      # 16 & 15 = 0 -> no shift
+        self.assertEqual(self.sra_of(64, 17), 32)      # 17 & 15 = 1
+        self.assertEqual(self.sra_of(64, -127), 32)    # -127 & 15 = 1
+
+    def test_shift_uses_low_five_bits_at_32(self):
+        self.assertEqual(self.sra_of(64, 16, Params(data_w=32)), 0)    # 16 is a real shift on the FPGA build
+        self.assertEqual(self.sra_of(64, 32, Params(data_w=32)), 64)   # 32 & 31 = 0
+
+
+class OutputNarrowing(unittest.TestCase):
+    def test_boundaries(self):
+        p = Params()
+        for v, want in [(0, 0), (127, 127), (128, 127), (255, 127), (-128, -128), (-129, -128),
+                        (32767, 127), (-32768, -128)]:
+            self.assertEqual(narrow_out(v, p), want, v)
+
+    def test_pins_and_full_value_both_reported(self):
+        res = check(weighted_sum(127, shift=0), [127] * 4)            # 16129, 32258, 32767, 32767
+        self.assertEqual(res.outputs, [16129, 32258, 32767, 32767])
+        self.assertEqual(res.pins, [127, 127, 127, 127])
+
+    def test_negative_pin_is_unsigned_in_vector(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_vector(weighted_sum(-128, shift=0), [127] * 3, Path(d) / "v.json")
+            vec = json.loads((Path(d) / "v.json").read_text())
+        self.assertEqual(vec["expected_uo_out"], [0x80, 0x80, 0x80])  # -128 as the uo_out byte
+
+    def test_minus_one_times_minus_one_pin(self):
+        # register holds +128 (fits 16 bits) but the pins show 127
+        k = weighted_sum(-128, shift=7)
+        res = check(k, [-128])
+        self.assertEqual((res.outputs, res.pins), ([128], [127]))
+
+
+class ConfigStream(unittest.TestCase):
+    def shift_in(self, bits, widths):
+        """Mimic the chain: cfg_in -> run_len -> out_sel -> PE0 -> ... -> PE_last. Returns each register's value."""
+        regs = [0] * len(widths)
+        for b in bits:
+            for i in reversed(range(len(widths))):          # shift every register, feeding from the previous one's MSB
+                prev_msb = b if i == 0 else (regs[i - 1] >> (widths[i - 1] - 1)) & 1
+                regs[i] = ((regs[i] << 1) | prev_msb) & ((1 << widths[i]) - 1)
+        return regs
+
+    def test_widths_match_the_rtl(self):
+        self.assertEqual((cfg_width(False, Params()), cfg_width(True, Params())), (17, 20))
+        self.assertEqual(out_sel_width(Params()), 2)
+
+    def test_stream_lands_in_the_right_registers(self):
+        k = fir([64, 32, -16, 8])
+        bits, grid = config_stream(k.cfgs, k.out_loc, 20, k.p)
+        self.assertEqual(grid, [1, 1, 1, 1])
+        self.assertEqual(len(bits), 4 * 20 + 2 + 8)
+        widths = [8, 2] + [20] * 4                          # chain order: run_len, out_sel, PE0..PE3
+        regs = self.shift_in(bits, widths)
+        self.assertEqual(regs[0], 20)
+        self.assertEqual(regs[1], 1 * 2 + 0)                # out_loc (1,0) -> index 2
+        for i in range(4):
+            self.assertEqual(regs[2 + i], encode_cfg(k.cfgs[(i // 2, i % 2)], k.p), f"PE{i}")
+
+    def test_alu_pe_uses_17_bits_and_grid_mask(self):
+        cfgs = {(0, 0): AluConfig(AluOp.MAX, Sel.SAMPLE, Sel.SELF)}
+        bits, grid = config_stream(cfgs, (0, 0), 8, Params())
+        self.assertEqual(grid, [0, 1, 1, 1])
+        self.assertEqual(len(bits), 3 * 20 + 17 + 2 + 8)
+        self.assertEqual(encode_cfg(cfgs[(0, 0)], Params()), (7 << 14) | (5 << 11) | (7 << 8))
+
+    def test_run_len_256_is_zero(self):
+        bits, _ = config_stream({}, (0, 0), 256, Params())
+        self.assertEqual(bits[-8:], [0] * 8)
+
+    def test_bad_configs_rejected(self):
+        with self.assertRaises(ValueError):
+            ArrayModelRef(Params()).load_cfg({(0, 0): MacConfig(shift=8)})
+        with self.assertRaises(ValueError):
+            ArrayModelRef(Params()).load_cfg({(0, 0): MacConfig(const=128)})
+        with self.assertRaises(ValueError):
+            ArrayModelRef(Params()).load_cfg({(2, 0): MacConfig()})
+        with self.assertRaises(ValueError):
+            config_stream({}, (0, 0), 0, Params())
+
+
+class SampleEdgeOnly(unittest.TestCase):
+    def test_interior_pe_reads_zero_sample(self):
+        p = Params(rows=3, cols=3, sample_edge_only=True)
+        m = ArrayModelRef(p)
+        m.load_cfg({(1, 1): pass_(Sel.SAMPLE), (0, 0): pass_(Sel.SAMPLE)})
+        s = m.step(9)
+        self.assertEqual((s[(1, 1)], s[(0, 0)]), (0, 9))
 
 
 class ModelContract(unittest.TestCase):

@@ -126,9 +126,9 @@ module pe_array import lyra::*; #(
 
         // Saturate DataBus (16/32-bit) down to OutputBus (8-bit)
         fits = (&result_full[DATA_W-1 : OUT_W-1]) | ~(|result_full[DATA_W-1 : OUT_W-1]);
-        if (fits)                    result_out = OutputBus'(result_full[OUT_W-1:0]);
+        if (fits) result_out = OutputBus'(result_full[OUT_W-1:0]);
         else if (result_full[DATA_W-1]) result_out = OUT_MIN;
-        else                         result_out = OUT_MAX;
+        else result_out = OUT_MAX;
     end
 
 endmodule

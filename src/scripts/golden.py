@@ -28,6 +28,11 @@ class Params:
     in_w: int = 8
     data_w: int = 16
     shift_w: int = 3
+    out_w: int = 8
+    sample_edge_only: bool = False
+
+SEL_W = 3
+ALU_OP_W = 3
 
 # Config
 class AluOp(Enum):
@@ -68,8 +73,9 @@ class PERef:
     state: PEState
     n: PEState | None; e: PEState | None; s: PEState | None; w: PEState | None
 
-    def __init__(self, cfg: PEConfig, p: Params):
+    def __init__(self, cfg: PEConfig, p: Params, has_sample: bool = True):
         self.cfg = cfg; self.p = p; self.state = PEState()
+        self.has_sample = has_sample
         self.n = self.e = self.s = self.w = None      # wired later by ArrayModelRef.load_cfg
         self._next = 0
 
@@ -84,7 +90,7 @@ class PERef:
             case Sel.W:
                 return self.w.acc if self.w else 0
             case Sel.SAMPLE:
-                return sample
+                return sample if self.has_sample else 0
             case Sel.CONST:
                 return self.cfg.const
             case Sel.SELF:
@@ -124,7 +130,7 @@ class AluPERef(PERef):
             case AluOp.XOR:
                 return a ^ b
             case AluOp.SRA:
-                return a >> b
+                return sra(a, b & (self.p.data_w - 1))
             case AluOp.MIN:
                 return min(a, b)
             case AluOp.MAX:
@@ -145,6 +151,69 @@ class MacPERef(PERef):
     def execute(self, a, b, c) -> int:                 # the only MAC operation
         return sra(a * b, self.cfg.shift) + c          # product is shifted BEFORE adding c
 
+def narrow_out(v: int, p: Params) -> int:
+    """The array edge: saturate the selected PE's data_w register to out_w bits (what uo_out shows, signed)."""
+    return sat(v, p.out_w)
+
+def _fits(v: int, bits: int) -> bool:
+    return -(1 << (bits - 1)) <= v < (1 << (bits - 1))
+
+def validate_cfg(loc: ArrayLoc, cfg: PEConfig, p: Params, in_array=lambda loc: True) -> None:
+    """Reject configs the hardware cannot represent, instead of silently wrapping them."""
+    if not in_array(loc):
+        raise ValueError(f"PE{loc} is outside the {p.rows}x{p.cols} array")
+    sels = (cfg.sel_a, cfg.sel_b) + ((cfg.sel_c,) if isinstance(cfg, MacConfig) else ())
+    if not all(isinstance(s, Sel) for s in sels):
+        raise ValueError(f"PE{loc}: operand select is not a Sel")
+    if isinstance(cfg, AluConfig) and not isinstance(cfg.op, AluOp):
+        raise ValueError(f"PE{loc}: op {cfg.op} is not an AluOp")
+    if not _fits(cfg.const, p.in_w):
+        raise ValueError(f"const {cfg.const} at PE{loc} does not fit in {p.in_w} signed bits")
+    if isinstance(cfg, MacConfig) and not 0 <= cfg.shift < (1 << p.shift_w):
+        raise ValueError(f"shift {cfg.shift} at PE{loc} does not fit in {p.shift_w} bits")
+
+def cfg_width(is_mac: bool, p: Params) -> int:
+    """Bits in one PE's config register (RTL: ALU_CFG_W = 17, MAC_CFG_W = 20 for in_w = 8)."""
+    return 3 * SEL_W + p.in_w + p.shift_w if is_mac else ALU_OP_W + 2 * SEL_W + p.in_w
+
+def encode_cfg(cfg: PEConfig, p: Params) -> int:
+    """Pack a config the way the RTL's packed structs do (first field = MSB)."""
+    cm = (1 << p.in_w) - 1
+    if isinstance(cfg, MacConfig):    # sel_a, sel_b, sel_c, const_v, shift_v
+        v = cfg.sel_a.value
+        for field, w in ((cfg.sel_b.value, SEL_W), (cfg.sel_c.value, SEL_W),
+                         (cfg.const & cm, p.in_w), (cfg.shift, p.shift_w)):
+            v = (v << w) | field
+        return v
+    v = cfg.op.value                  # op, sel_a, sel_b, const_v
+    for field, w in ((cfg.sel_a.value, SEL_W), (cfg.sel_b.value, SEL_W), (cfg.const & cm, p.in_w)):
+        v = (v << w) | field
+    return v
+
+def bits_msb_first(value: int, width: int) -> List[int]:
+    return [(value >> i) & 1 for i in range(width - 1, -1, -1)]
+
+def out_sel_width(p: Params) -> int:
+    return max(1, (p.rows * p.cols - 1).bit_length())      # = $clog2(R*C), min 1
+
+def config_stream(cfgs: ArrayType[PEConfig], out_loc: ArrayLoc, run_len: int, p: Params,
+                  run_w: int = 8) -> Tuple[List[int], List[int]]:
+    """Bits to drive on cfg_in, one per clock while cfg_en is high, plus the grid_mac mask the RTL must be built with.
+    Order: last PE first ... PE0, out_sel, run_len last; each field MSB-first.
+    A PE with no config is an all-zero MAC (outputs 0, same as an absent PE). Returns (bits, grid_mac as [R*C] 0/1)."""
+    if not 1 <= run_len <= (1 << run_w):
+        raise ValueError(f"run_len {run_len} not in 1..{1 << run_w}")
+    n = p.rows * p.cols
+    grid_mac = [0 if isinstance(cfgs.get((i // p.cols, i % p.cols)), AluConfig) else 1 for i in range(n)]
+    bits: List[int] = []
+    for i in reversed(range(n)):
+        cfg = cfgs.get((i // p.cols, i % p.cols))
+        w = cfg_width(bool(grid_mac[i]), p)
+        bits += bits_msb_first(encode_cfg(cfg, p) if cfg else 0, w)
+    bits += bits_msb_first(out_loc[0] * p.cols + out_loc[1], out_sel_width(p))
+    bits += bits_msb_first(run_len & ((1 << run_w) - 1), run_w)       # 256 -> 0 means 2**run_w
+    return bits, grid_mac
+
 # PE Array Reference Model
 class ArrayModelRef:
     def __init__(self, p: Params):
@@ -152,11 +221,17 @@ class ArrayModelRef:
         self.pe_array: ArrayType[PERef] = {}
         self.cycle = 0
 
+    def shape_ok(self, loc: ArrayLoc) -> bool:
+        return 0 <= loc[0] < self.p.rows and 0 <= loc[1] < self.p.cols
+
     def load_cfg(self, cfgs: ArrayType[PEConfig]) -> None:
         self.pe_array = {}  # clear array upon loading a new configuration
         for loc, cfg in cfgs.items():
             cls = MacPERef if isinstance(cfg, MacConfig) else AluPERef
-            self.pe_array[loc] = cls(cfg, self.p)
+            validate_cfg(loc, cfg, self.p, self.shape_ok)
+            r, c = loc
+            edge = r in (0, self.p.rows - 1) or c in (0, self.p.cols - 1)
+            self.pe_array[loc] = cls(cfg, self.p, has_sample=edge or not self.p.sample_edge_only)
         for (r, c), pe in self.pe_array.items():      # wire neighbours; None at an edge reads as 0
             pe.n = self._state_at(r - 1, c)
             pe.s = self._state_at(r + 1, c)
@@ -181,4 +256,3 @@ class ArrayModelRef:
 
     def run(self, samples: List[int]) -> List[ArrayType[int]]:
         return [self.step(s) for s in samples]
-    
