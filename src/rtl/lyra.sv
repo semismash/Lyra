@@ -86,8 +86,7 @@ package lyra;
     parameter int MAC_CFG_W = $bits(MACCfg);
     parameter int MAX_CFG_W = (ALU_CFG_W > MAC_CFG_W) ? ALU_CFG_W : MAC_CFG_W;
 
-    // ------------------------------------------------------------------
-    // [updated] contexts, memory, records and schedule ISA (from the architecture spec)
+    // contexts, memory, records and schedule ISA (from the architecture spec)
 
     // CONTEXTS
     parameter int N_SLOTS  = 2;                                    // context slots per PE: 1, 2 or 4 (spec: 4 if the area fits, otherwise 2)
@@ -123,6 +122,16 @@ package lyra;
         OPC_LD     = 6,    // reserved (scaled version)
         OPC_ST     = 7     // reserved (scaled version)
     } Opcode;              // a reserved opcode is treated as end plus an error flag (proposed)
-    // ------------------------------------------------------------------
+
+    function automatic int max5(input int vals[5]);
+        int m = vals[0];
+        foreach (vals[i]) begin
+            if (vals[i] > m) m = vals[i];
+        end
+        return m;
+    endfunction
+
+    localparam int MAX_INST_W_UNALIGNED = max5('{OPC_W, WAIT_W, LD_SLOT_W, LD_PE_W, REC_W});
+    localparam int MAX_INST_W   = ((MAX_INST_W_UNALIGNED + 7) / 8) * 8;  // used by buffer (rounded up to 8 bits, max width)
 
 endpackage
