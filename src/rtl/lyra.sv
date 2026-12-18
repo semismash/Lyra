@@ -86,4 +86,43 @@ package lyra;
     parameter int MAC_CFG_W = $bits(MACCfg);
     parameter int MAX_CFG_W = (ALU_CFG_W > MAC_CFG_W) ? ALU_CFG_W : MAC_CFG_W;
 
+    // ------------------------------------------------------------------
+    // [updated] contexts, memory, records and schedule ISA (from the architecture spec)
+
+    // CONTEXTS
+    parameter int N_SLOTS  = 2;                                    // context slots per PE: 1, 2 or 4 (spec: 4 if the area fits, otherwise 2)
+    parameter int SLOT_W   = (N_SLOTS > 1) ? $clog2(N_SLOTS) : 1;  // width of a per-PE select register / slot number (ceil(log2 N), min 1)
+    parameter int NUM_PES  = ROWS * COLS;                          // PEs per cluster
+    parameter int PE_IDX_W = (NUM_PES > 1) ? $clog2(NUM_PES) : 1;  // width of a PE index
+    parameter int SW_VEC_W = NUM_PES * SLOT_W;                     // switch vector: one slot number per PE (PE0 in the MSBs)
+    parameter int SW_BYTES = (SW_VEC_W <= 4) ? 1 : 2;              // switch is 1 byte at N = 2 (vvvv in the opcode byte), 2 bytes at N = 4
+
+    // MEMORY AND RECORDS
+    parameter int MACRO_AW  = 8;                                   // address width of the instruction and config memory
+    parameter int MEM_DEPTH = 2 ** MACRO_AW;                       // 256 bytes
+    parameter int MEM_W     = 8;                                   // byte-wide memory
+    parameter int REC_BYTES = 3;                                   // stored size of one PE config record
+    parameter int REC_W     = MEM_W * REC_BYTES;                   // 24 bits, first byte is the MSB
+    typedef logic [REC_W - 1 : 0] Record;                          // 17-bit ALU or 20-bit MAC config sits right-aligned, the upper bits are ignored
+    // note: MAX_CFG_W must be <= REC_W (check this in the module that unpacks a record)
+
+    // SCHEDULE ISA (3-bit opcode in bits [7:5] of the first byte)
+    parameter int OPC_W      = 3;
+    parameter int WAIT_W     = 13;                                 // wait count: 1 to WAIT_MAX idle cycles
+    parameter int WAIT_MAX   = 2 ** WAIT_W - 1;                    // 8191
+    parameter int LD_SLOT_W  = 2;                                  // ldctx slot field width (010 ss pp X)
+    parameter int LD_PE_W    = 2;                                  // ldctx PE field width
+
+    typedef enum logic [OPC_W - 1 : 0] {
+        OPC_END    = 0,    // 000 00000                  stop fetching, raise done
+        OPC_WAIT   = 1,    // 001 hhhhh, llllllll        idle for n cycles after the fetch
+        OPC_LDCTX  = 2,    // 010 ss pp X, then 3 record bytes
+        OPC_SWITCH = 3,    // 011 X vvvv (N = 2), or 011 X 0000 then s0 s1 s2 s3 (N = 4)
+        OPC_OUT    = 4,    // 100 X pp 00
+        OPC_LOOP   = 5,    // reserved (deferred)
+        OPC_LD     = 6,    // reserved (scaled version)
+        OPC_ST     = 7     // reserved (scaled version)
+    } Opcode;              // a reserved opcode is treated as end plus an error flag (proposed)
+    // ------------------------------------------------------------------
+
 endpackage
