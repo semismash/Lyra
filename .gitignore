@@ -71,3 +71,4 @@ Testing/
 local/
 __pycache__/
 lyra-commands.md
+.obsidian/
