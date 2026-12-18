@@ -6,7 +6,7 @@ module name #(
     // clock and reset
     input  logic clk,   // clock
     input  logic rst_n, // reset
-    //
+    // 
 );
 
     /*
