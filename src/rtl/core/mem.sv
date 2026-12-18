@@ -22,7 +22,7 @@ module mem import lyra::*; (
     input  logic                  clk,
     input  logic                  we,
     input  logic                  re,
-    input  logic [MACRO_AW - 1 : 0] addr,
+    input  logic [MEM_AW - 1 : 0] addr,
     input  logic [MEM_W - 1 : 0]  din,
     output logic [MEM_W - 1 : 0]  dout
 );
@@ -40,8 +40,8 @@ module mem import lyra::*; (
 `else
 
     // the macro is fixed at 256 x 8
-    if (MACRO_AW != 8 || MEM_W != 8) begin : g_macro_size
-        $error("mem: the SRAM macro is 256x8, but MACRO_AW = %0d and MEM_W = %0d", MACRO_AW, MEM_W);
+    if (MEM_AW != 8 || MEM_W != 8) begin : g_macro_size
+        $error("mem: the SRAM macro is 256x8, but MEM_AW = %0d and MEM_W = %0d", MEM_AW, MEM_W);
     end
 
     RM_IHPSG13_1P_256x8_c3_bm_bist u_macro (

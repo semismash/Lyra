@@ -14,7 +14,7 @@ module cu import lyra::*; #(
     input  logic active_slot_write,  // from the cluster: a record was written into a currently selected slot
     output logic flag,               // sticky: active_slot_write or a reserved opcode
     // ports from/to memory
-    output  logic [MACRO_AW - 1 : 0]    inst_addr, // instruction address from PC, goes to addr in mem.sv
+    output  logic [MEM_AW - 1 : 0]      inst_addr, // instruction address from PC, goes to addr in mem.sv
     output  logic                       inst_re,   // read enable
     input   logic [MEM_W - 1 : 0]       inst_in,   // instruction from mem.sv dout, goes to buffer
     // ports to cluster(s)
