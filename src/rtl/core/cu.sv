@@ -39,4 +39,31 @@ module cu import lyra::*; #(
         4. Ports: For input and output, input is with the inst memory (checks the instructions), output is to the PE clusters
     */
 
+    logic [MEM_AW - 1 : 0] pc, pc_next; // program counter
+
+    logic [MEM_AW - 1 : 0] load_buf [NUM_INST_BUF_ELEMS]; // loader buffer
+    logic [INST_PTR_W - 1 : 0] buf_ptr; // pointer to loader buffer
+    logic [MEM_AW - 1 : 0] cur_buf_sel; // currently selected buf element
+    assign cur_buf_sel = load_buf[buf_ptr];
+
+    logic [WAIT_W - 1 : 0] wait_buf; // WAIT instruction counter
+
+    // PC incrementation
+
+    // FSM
+    logic [OPC_W - 1 : 0] opcode;
+    always_comb begin
+        // opcode = cur_buf_sel[]; requires inst indexing widths
+    end
+
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        // program counter logic
+        if (!rst_n) begin
+            pc <= 0;
+        end else begin
+            if (run) pc <= pc_next;
+        end
+    end
+
 endmodule
