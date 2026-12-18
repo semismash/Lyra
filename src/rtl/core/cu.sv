@@ -1,12 +1,34 @@
 // control unit
 
-module name #(
+module cu import lyra::*; #(
     // parameters
+    parameter int R = ROWS,
+    parameter int C = COLS,
+    parameter int OUT_SEL_W = (R * C > 1) ? $clog2(R * C) : 1   // also the width of a PE index
 ) (
-    // clock and reset
+    // clock, reset, and other enable ports & outputs
     input  logic clk,   // clock
     input  logic rst_n, // reset
-    // 
+    input  logic run,                // level from the pin: PC starts at 0 when it rises, low freezes the CU
+    output logic done,               // raised by end (or a reserved opcode), the array keeps running its last config
+    input  logic active_slot_write,  // from the cluster: a record was written into a currently selected slot
+    output logic flag,               // sticky: active_slot_write or a reserved opcode
+    // ports from/to memory
+    output  logic [MACRO_AW - 1 : 0]    inst_addr, // instruction address from PC, goes to addr in mem.sv
+    output  logic                       inst_re,   // read enable
+    input   logic [MEM_W - 1 : 0]       inst_in,   // instruction from mem.sv dout, goes to buffer
+    // ports to cluster(s)
+    // config write
+    output logic                    cfg_we,     // config write enable
+    output logic [OUT_SEL_W-1:0]    cfg_pe,     // select which PE to write to
+    output logic [SLOT_W-1:0]       cfg_slot,   // select which slot in which PE to write to
+    output Record                   cfg_rec,    // config to be written into memory
+    // config switch
+    output logic                    sw_en,      // switch enable
+    output logic [R*C*SLOT_W-1:0]   sw_vec,     // switch vector (for single cluster design, it only refers to the PE & its slot)
+    // output sel
+    output logic                    out_set,    // if output is to be set
+    output logic [OUT_SEL_W-1:0]    out_pe      // PE to MUX the output from
 );
 
     /*
@@ -16,5 +38,5 @@ module name #(
         3. FSM for matching: Constantly checks the buffer every cycle to see if it matches anything, and gives feedback to loader accordingly
         4. Ports: For input and output, input is with the inst memory (checks the instructions), output is to the PE clusters
     */
-    
+
 endmodule
