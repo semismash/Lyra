@@ -43,7 +43,6 @@ package lyra;
     } PEType;
 
     // Encodings
-    // an all-zero (reset) config is op 0 (OP_MAX) with SRC_ZERO on both operands, which outputs 0 for every op, so an unconfigured PE outputs 0
     typedef enum logic [ALU_OP_W - 1 : 0] {
         OP_ADD  = 0,
         OP_SUB  = 1,
@@ -123,6 +122,50 @@ package lyra;
         OPC_ST     = 7     // reserved (scaled version)
     } Opcode;              // a reserved opcode is treated as end plus an error flag (proposed)
 
+    // ------------------------------------------------------------------
+    // INSTRUCTION FIELD INDEXES
+    // Bit positions inside ONE instruction byte, written [HI:LO] with bit 0 the LSB, so a field is inst_byte[X_HI : X_LO]
+    // or inst_byte[X_LO +: width]. "_BYTE" is which byte of the instruction holds the field (0 = the opcode byte).
+    // Everything is derived from MEM_W, OPC_W and the field widths above.
+
+    // opcode: always in byte 0
+    parameter int OPC_HI = MEM_W - 1;                          // 7
+    parameter int OPC_LO = MEM_W - OPC_W;                      // 5
+
+    // wait:   001 hhhhh | llllllll        count = {byte0[WAIT_H_HI:WAIT_H_LO], byte1[WAIT_L_HI:WAIT_L_LO]}
+    parameter int WAIT_H_BYTE = 0;
+    parameter int WAIT_H_W    = WAIT_W - MEM_W;                // 5 bits of the count in byte 0
+    parameter int WAIT_H_HI   = OPC_LO - 1;                    // 4
+    parameter int WAIT_H_LO   = WAIT_H_HI - WAIT_H_W + 1;      // 0
+    parameter int WAIT_L_BYTE = 1;
+    parameter int WAIT_L_HI   = MEM_W - 1;                     // 7 (the whole second byte)
+    parameter int WAIT_L_LO   = 0;
+
+    // ldctx:  010 ss pp X, then REC_BYTES record bytes (the first record byte is byte LDCTX_REC_BYTE)
+    // the ss and pp fields are fixed at LD_SLOT_W and LD_PE_W bits, use the low SLOT_W / PE_IDX_W bits of each
+    parameter int LDCTX_SLOT_HI  = OPC_LO - 1;                 // 4
+    parameter int LDCTX_SLOT_LO  = LDCTX_SLOT_HI - LD_SLOT_W + 1;  // 3
+    parameter int LDCTX_PE_HI    = LDCTX_SLOT_LO - 1;          // 2
+    parameter int LDCTX_PE_LO    = LDCTX_PE_HI - LD_PE_W + 1;  // 1
+    parameter int LDCTX_X        = LDCTX_PE_LO - 1;            // 0, extra cluster byte follows when 1 (0 on the tapeout)
+    parameter int LDCTX_REC_BYTE = 1;
+
+    // switch: 011 X vvvv (N = 2, one byte), or 011 X 0000 | s0 s1 s2 s3 (N = 4, two bytes)
+    // the vector is right-aligned in the byte that holds it, PE0 in the MSBs, so it goes straight to sw_vec
+    parameter int SW_X        = OPC_LO - 1;                    // 4
+    parameter int SW_VEC_BYTE = SW_BYTES - 1;                  // 0 at N = 2, 1 at N = 4
+    parameter int SW_VEC_HI   = SW_VEC_W - 1;                  // 3 at N = 2, 7 at N = 4
+    parameter int SW_VEC_LO   = 0;
+
+    // out:    100 X pp 00
+    parameter int OUT_PE_W = 2;                                // fixed field width, use the low PE_IDX_W bits
+    parameter int OUT_X    = OPC_LO - 1;                       // 4
+    parameter int OUT_PE_HI = OUT_X - 1;                       // 3
+    parameter int OUT_PE_LO = OUT_PE_HI - OUT_PE_W + 1;        // 2
+
+    // ------------------------------------------------------------------
+
+    // max function (why does verilog not have a built in one :(( )
     function automatic int max5(input int vals[5]);
         int m = vals[0];
         foreach (vals[i]) begin
@@ -134,6 +177,6 @@ package lyra;
     localparam int MAX_INST_W_UNALIGNED = max5('{OPC_W, WAIT_W, LD_SLOT_W, LD_PE_W, REC_W});
     localparam int MAX_INST_W  = ((MAX_INST_W_UNALIGNED + MEM_AW - 1) / MEM_AW) * MEM_AW;  // used by buffer (rounded up to 8 bits, max width)
     localparam int NUM_INST_BUF_ELEMS = MAX_INST_W / MEM_AW;    // number of elements in buffer
-    localparam int INST_PTR_W  = (NUM_INST_ELEMS > 1) ? $clog2(NUM_INST_ELEMS) : 1; // pointer to buffer
+    localparam int INST_PTR_W  = (NUM_INST_BUF_ELEMS > 1) ? $clog2(NUM_INST_BUF_ELEMS) : 1; // pointer to buffer
 
 endpackage
