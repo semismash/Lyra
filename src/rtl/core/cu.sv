@@ -48,7 +48,22 @@ module cu import lyra::*; #(
 
     logic [WAIT_W - 1 : 0] wait_buf; // WAIT instruction counter
 
-    // PC incrementation
+    // PC incrementation & wait logic
+    /* C: 
+        Define a signal like pc_en which is always on except during run is low, or wait is enabled.4
+        wait_buf is defined. as long as wait_buf is not full zero (~&wait_buf), pc is paused. a wait will set the wait_buf to wait value
+        once wait_value is set, the CU first CHECKS if its zero in the cycle, and if not, it decrements it. it saturates down to zero. check happens every cycle
+        (^^^ a wait of 0 would mean it would mean that its treated as a nop, and would be skipped with zero additional delay)
+        waits will make inst_re low. make inst_addr always tied to PC regardless of other values (kind of like the direct index shit i did)
+    */
+
+    // Buffer Logic
+    /* C:
+        load_buf is the instruction buffer. rename it to inst_buf. rename buf_ptr to inst_buf_ptr.
+        use a new signal called buf_ovr (buffer override). if its high, inst_buf_ptr is set to 0 and overwrites the first byte (clering the reast of the buffer is not required).
+        if buf_ovr is low, inst_buf_ptr increments every cycle until it reaches the top of the buffer. if no ovr is set after that, then it saturates and flag is set.
+        always write the new word to the slot in inst_buf selected by inst_buf_ptr
+    */
 
     // FSM
     Opcode opcode;
