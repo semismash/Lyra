@@ -174,7 +174,8 @@ package lyra;
         return m;
     endfunction
 
-    localparam int MAX_INST_W_UNALIGNED = max5('{OPC_W, WAIT_W, LD_SLOT_W, LD_PE_W, REC_W});
+    // the widest instruction is ldctx: the opcode byte plus the record bytes (was REC_W alone, which gave a 3-byte buffer for a 4-byte instruction)
+    localparam int MAX_INST_W_UNALIGNED = max5('{OPC_W, WAIT_W, LD_SLOT_W, LD_PE_W, LDCTX_REC_BYTE * MEM_W + REC_W});
     localparam int MAX_INST_W  = ((MAX_INST_W_UNALIGNED + MEM_AW - 1) / MEM_AW) * MEM_AW;  // used by buffer (rounded up to 8 bits, max width)
     localparam int NUM_INST_BUF_ELEMS = MAX_INST_W / MEM_AW;    // number of elements in buffer
     localparam int INST_PTR_W  = (NUM_INST_BUF_ELEMS > 1) ? $clog2(NUM_INST_BUF_ELEMS) : 1; // pointer to buffer
