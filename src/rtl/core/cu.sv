@@ -51,9 +51,40 @@ module cu import lyra::*; #(
     // PC incrementation
 
     // FSM
-    logic [OPC_W - 1 : 0] opcode;
+    Opcode opcode;
     always_comb begin
-        // opcode = cur_buf_sel[]; requires inst indexing widths
+        opcode = cur_buf_sel[OPC_HI : OPC_LO];
+        
+        // default output ports
+        done = 1'b0;
+        flag = 1'b0;
+        inst_re = 1'b0;
+        cfg_we = 1'b0;
+        sw_en = 1'b0;
+        out_set = 1'b0;
+
+        // direct index from instructions
+        
+        
+        case (opcode)
+            OPC_END: begin
+                done = 1'b1;
+            end
+            OPC_WAIT: begin
+            end
+            OPC_LDCTX: begin
+                cfg_we = 1'b1;
+            end
+            OPC_SWITCH: begin
+                sw_en = 1'b1;
+            end
+            OPC_OUT: begin
+                out_set = 1'b1;
+            end
+            default: begin
+                flag = 1'b1;
+            end
+        endcase
     end
 
 
