@@ -64,7 +64,10 @@ module cu import lyra::*; #(
         out_set = 1'b0;
 
         // direct index from instructions
-        
+        cfg_pe = load_buf[LDCTX_PE_LO : LDCTX_PE_LO];
+        cfg_slot = load_buf[LDCTX_SLOT_HI : LDCTX_PE_LO];
+        sw_vec = load_buf[SW_VEC_HI : SW_VEC_LO];
+        out_pe = load_buf[OUT_PE_HI : OUT_PE_LO];
         
         case (opcode)
             OPC_END: begin
