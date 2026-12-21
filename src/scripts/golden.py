@@ -30,6 +30,13 @@ class Params:
     shift_w: int = 3
     out_w: int = 8
     sample_edge_only: bool = False
+    # context slots per PE (RTL N_SLOTS). 1 = the old single-config chip.
+    # Every PE has one select register of ceil(log2(n_slots)) bits, reset value 0.
+    n_slots: int = 1
+
+    def __post_init__(self):
+        if self.n_slots < 1:
+            raise ValueError(f"n_slots must be >= 1, got {self.n_slots}")
 
 SEL_W = 3
 ALU_OP_W = 3
@@ -73,11 +80,19 @@ class PERef:
     state: PEState
     n: PEState | None; e: PEState | None; s: PEState | None; w: PEState | None
 
-    def __init__(self, cfg: PEConfig, p: Params, has_sample: bool = True):
-        self.cfg = cfg; self.p = p; self.state = PEState()
+    def __init__(self, cfgs: PEConfig | List[PEConfig], p: Params, has_sample: bool = True):
+        # a PE holds n_slots configs and a select register `slot` (reset value 0).
+        # Accumulators are NOT touched by a switch: only the active config changes.
+        self.slots: List[PEConfig] = list(cfgs) if isinstance(cfgs, (list, tuple)) else [cfgs]
+        self.slot = 0
+        self.p = p; self.state = PEState()
         self.has_sample = has_sample
         self.n = self.e = self.s = self.w = None      # wired later by ArrayModelRef.load_cfg
         self._next = 0
+
+    @property
+    def cfg(self) -> PEConfig:
+        return self.slots[self.slot]
 
     def read(self, sel: Sel, sample: int) -> int:
         match sel:
@@ -190,6 +205,33 @@ def encode_cfg(cfg: PEConfig, p: Params) -> int:
         v = (v << w) | field
     return v
 
+def as_slots(v) -> List[PEConfig]:
+    """A PE's configs as a list: a bare config means one slot."""
+    return list(v) if isinstance(v, (list, tuple)) else [v]
+
+def validate_slots(loc: ArrayLoc, cfgs: List[PEConfig], p: Params, in_array=lambda loc: True) -> None:
+    """Every slot of a PE must be valid, and all slots must be the same PE kind (ALU or MAC is fixed per position)."""
+    if len(cfgs) != p.n_slots:
+        raise ValueError(f"PE{loc}: {len(cfgs)} configs given but n_slots = {p.n_slots}")
+    if len({isinstance(c, MacConfig) for c in cfgs}) != 1:
+        raise ValueError(f"PE{loc}: all slots of a PE must be the same kind (ALU or MAC is fixed per position)")
+    for c in cfgs:
+        validate_cfg(loc, c, p, in_array)
+
+def slot_w(p: Params) -> int:
+    """Bits of one PE's select register (RTL SLOT_W): 0 for 1 slot, 1 for 2, 2 for 3 or 4."""
+    return (p.n_slots - 1).bit_length()
+
+def encode_switch_vector(vector: List[int], p: Params) -> int:
+    """Pack a slot vector as the SWITCH data field: PE0 (row 0, col 0) in the MSBs, PE index = r*cols + c.
+    n_slots = 2 gives one bit per PE: [0, 1, 1, 0] -> 0b0110."""
+    if len(vector) != p.rows * p.cols or any(not 0 <= s < p.n_slots for s in vector):
+        raise ValueError(f"switch vector {vector} must have {p.rows * p.cols} entries in 0..{p.n_slots - 1}")
+    v = 0
+    for s in vector:
+        v = (v << slot_w(p)) | s
+    return v
+
 def bits_msb_first(value: int, width: int) -> List[int]:
     return [(value >> i) & 1 for i in range(width - 1, -1, -1)]
 
@@ -224,14 +266,15 @@ class ArrayModelRef:
     def shape_ok(self, loc: ArrayLoc) -> bool:
         return 0 <= loc[0] < self.p.rows and 0 <= loc[1] < self.p.cols
 
-    def load_cfg(self, cfgs: ArrayType[PEConfig]) -> None:
+    def load_cfg(self, cfgs: ArrayType[PEConfig | List[PEConfig]]) -> None:   # a PE may give a list of slots
         self.pe_array = {}  # clear array upon loading a new configuration
         for loc, cfg in cfgs.items():
-            cls = MacPERef if isinstance(cfg, MacConfig) else AluPERef
-            validate_cfg(loc, cfg, self.p, self.shape_ok)
+            slots = as_slots(cfg)                      # a bare config is a one-slot list
+            cls = MacPERef if isinstance(slots[0], MacConfig) else AluPERef
+            validate_slots(loc, slots, self.p, self.shape_ok)
             r, c = loc
             edge = r in (0, self.p.rows - 1) or c in (0, self.p.cols - 1)
-            self.pe_array[loc] = cls(cfg, self.p, has_sample=edge or not self.p.sample_edge_only)
+            self.pe_array[loc] = cls(slots, self.p, has_sample=edge or not self.p.sample_edge_only)
         for (r, c), pe in self.pe_array.items():      # wire neighbours; None at an edge reads as 0
             pe.n = self._state_at(r - 1, c)
             pe.s = self._state_at(r + 1, c)
@@ -246,6 +289,7 @@ class ArrayModelRef:
     def reset(self) -> None:
         for pe in self.pe_array.values():
             pe.state.acc = 0
+            pe.slot = 0                                # the select registers reset to slot 0 too
         self.cycle = 0
 
     def step(self, sample: int) -> ArrayType[int]:
@@ -254,5 +298,28 @@ class ArrayModelRef:
         self.cycle += 1
         return {loc: pe.state.acc for loc, pe in self.pe_array.items()}
 
-    def run(self, samples: List[int]) -> List[ArrayType[int]]:
-        return [self.step(s) for s in samples]
+    # vector[i] is the slot for PE i (row-major, i = r*cols + c). PEs with no config ignore their entry.
+    # Accumulators are kept. A switch is all-or-nothing: a bad vector changes nothing.
+    def switch(self, vector: List[int]) -> None:
+        if len(vector) != self.p.rows * self.p.cols:
+            raise ValueError(f"switch vector has {len(vector)} entries, the array has {self.p.rows * self.p.cols} PEs")
+        if any(not 0 <= s < self.p.n_slots for s in vector):
+            raise ValueError(f"switch vector {vector} has a slot outside 0..{self.p.n_slots - 1}")
+        for (r, c), pe in self.pe_array.items():
+            pe.slot = vector[r * self.p.cols + c]
+
+    def run(self, samples: List[int], switches: Dict[int, List[int]] | None = None) -> List[ArrayType[int]]:
+        """switches maps a step index to a slot vector, applied BEFORE that step: `step` is the first step that runs
+        on the new slots (key 0 = before the first step). How a SWITCH instruction's cycle maps to a step key is
+        the chip model's job (chip.py), not this layer's."""
+        switches = switches or {}
+        bad = [t for t in switches if not 0 <= t < len(samples)]
+        if bad:
+            raise ValueError(f"switch steps {bad} are outside the run (0..{len(samples) - 1})")
+        out = []
+        for t, s in enumerate(samples):
+            if t in switches:
+                self.switch(switches[t])
+            out.append(self.step(s))
+        return out
+    
