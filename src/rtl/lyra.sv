@@ -96,8 +96,8 @@ package lyra;
     parameter int SW_BYTES = (SW_VEC_W <= 4) ? 1 : 2;              // switch is 1 byte at N = 2 (vvvv in the opcode byte), 2 bytes at N = 4
 
     // MEMORY AND RECORDS
-    parameter int MEM_AW     = 8;                                   // address width of the instruction and config memory
-    parameter int MEM_DEPTH = 2 ** MEM_AW;                          // 256 bytes
+    parameter int MEM_AW    = 8;                                   // address width of the instruction and config memory
+    parameter int MEM_DEPTH = 2 ** MEM_AW;                         // 256 bytes
     parameter int MEM_W     = 8;                                   // byte-wide memory
     parameter int REC_BYTES = 3;                                   // stored size of one PE config record
     parameter int REC_W     = MEM_W * REC_BYTES;                   // 24 bits, first byte is the MSB
