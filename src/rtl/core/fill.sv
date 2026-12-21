@@ -14,41 +14,47 @@ module fill import lyra::*; (
     output logic fill_busy    // high while cfg_en is high or a write is still pending
 );
 
-    logic [MEM_W - 1 : 0] buf, buf_next;
-    localparam BUF_CTR_W = (MEM_W > 1) ? $clog2(MEM_W) - 1 : 1;
-    logic [BUF_CTR_W - 1 : 0] buf_ctr, buf_ctr_next;
-    localparam MEM_PTR_W = (MEM_DEPTH > 1) ? $clog2(MEM_DEPTH) - 1 : 1;
-    logic [MEM_DEPTH - 1 : 0] mem_ptr, mem_ptr_next;
+    // How it works: bits shift into cfg_buf while cfg_en is high. The cycle after the 8th bit (pend) the full byte is
+    // in cfg_buf and is written to mem at mem_ptr, so the write can land after cfg_en has already dropped, which is
+    // why fill_busy also covers pend. The write uses cfg_buf and mem_ptr as they are during that cycle, so the next
+    // byte can keep shifting in at the same time with no gap.
+    // While cfg_en is low the counters are cleared, so every load starts at address 0 and a partial byte is dropped.
+
+    localparam int BIT_W = (MEM_W > 1) ? $clog2(MEM_W) : 1;   // counts 0 to MEM_W - 1 (was $clog2 - 1, one bit short)
+
+    logic [MEM_W - 1 : 0]  cfg_buf;   // byte being assembled (was buf, which is a reserved word in SystemVerilog)
+    logic [BIT_W - 1 : 0]  bit_ctr;   // bits shifted in so far
+    logic [MEM_AW - 1 : 0] mem_ptr;   // address of the next byte (was MEM_DEPTH bits wide, it is an address)
+    logic pend;      // a full byte is in cfg_buf and is written this cycle
+    logic last_bit;  // the bit being shifted in now is the last of the byte
+
+    assign last_bit = (bit_ctr == BIT_W'(MEM_W - 1));
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            buf <= '0;
-            buf_ctr <= '0;
+            bit_ctr <= '0;
             mem_ptr <= '0;
+            pend    <= 1'b0;
         end else begin
-            fill_busy <= 1'b0;
+            pend <= cfg_en && last_bit;
             if (cfg_en) begin
-                fill_busy <= 1'b1;
-                buf <= buf_next;
-                buf_ctr <= buf_ctr_next;
-                mem_ptr <= mem_ptr_next;
+                bit_ctr <= last_bit ? '0 : bit_ctr + 1'b1;
+                if (pend) mem_ptr <= mem_ptr + 1'b1;   // next byte goes one address up (wraps after 256)
+            end else begin
+                bit_ctr <= '0;
+                mem_ptr <= '0;
             end
         end
     end
 
-    always_comb begin
-        fill_we = 1'b0;
-        buf_ctr_next = (buf_ctr == MEM_W - 1) ? '0 : buf_ctr + 1'b1;
-        mem_ptr_next = (mem_ptr == MEM_DEPTH - 1) ? '0 : mem_ptr + 1'b1;
-        if (buf_ctr_next == MEM_W - 1) begin
-            fill_we = 1'b1;
-            buf_next = 1'b0;
-        end else begin
-            buf_next = {buf[MEM_W - 2 : 0], cfg_in};
-        end
+    // no reset on the shift register, bit_ctr decides when it holds a full byte
+    always_ff @(posedge clk) begin
+        if (cfg_en) cfg_buf <= {cfg_buf[MEM_W - 2 : 0], cfg_in};
     end
 
+    assign fill_we   = pend;
     assign fill_addr = mem_ptr;
-    assign fill_din = buf;
+    assign fill_din  = cfg_buf;
+    assign fill_busy = cfg_en || pend;
 
 endmodule
