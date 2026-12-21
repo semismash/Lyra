@@ -8,9 +8,8 @@
 from dataclasses import dataclass
 from typing import Callable, Dict, List
 
-from golden import (
-    AluConfig, AluOp, ArrayLoc, ArrayType, MacConfig, Params, PEConfig, Sel, sat, sra,
-)
+from isa import AluConfig, AluOp, ArrayLoc, ArrayType, MacConfig, Params, PEConfig, Sel
+from chip import sat, sra
 
 # Walk around the 2x2 ring. Any 4 consecutive cells form a valid chain.
 U_PATH: List[ArrayLoc] = [(0, 0), (0, 1), (1, 1), (1, 0)]

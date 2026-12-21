@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
-from golden import (AluConfig, ArrayLoc, ArrayModelRef, ArrayType, MacConfig, config_stream, narrow_out,
-                    validate_cfg)
+from isa import AluConfig, ArrayLoc, ArrayType, MacConfig, validate_cfg
+from chip import ArrayModelRef, narrow_out
 from kernels import Kernel, default_kernels
 
 
@@ -86,24 +86,21 @@ def cfg_to_json(cfg) -> dict:
             "const": cfg.const}
 
 
-FORMAT_VERSION = 2   # bump when the vector layout changes
+FORMAT_VERSION = 3   # bump when the vector layout changes (3: no config chain, see chip.py for the program format)
 
 
 def write_vector(k: Kernel, samples: List[int], path: Path) -> None:
     """One shared test vector: replayed later against cocotb, the FPGA, gate-level sim."""
     res = check(k, samples)
-    run_len = len(samples)
-    # the exact bits to drive on cfg_in (while cfg_en is high), in chain order, plus the build the RTL needs
-    bits, grid_mac = config_stream(k.cfgs, k.out_loc, run_len, k.p)
+    # which PEs are MACs: the RTL build (GRID_MAC) must match; a PE with no config counts as a MAC
+    grid_mac = [0 if isinstance(k.cfgs.get((i // k.p.cols, i % k.p.cols)), AluConfig) else 1
+                for i in range(k.p.rows * k.p.cols)]
     vec = {
         "format_version": FORMAT_VERSION,
         "kernel": k.name,
         "params": vars(k.p),
         "grid_mac": grid_mac,                          # bit r*C+c: 1 = MAC, 0 = ALU (RTL GRID_MAC must match)
         "config": {f"{r},{c}": cfg_to_json(cfg) for (r, c), cfg in sorted(k.cfgs.items())},
-        "config_bits": "".join(map(str, bits)),        # irst char goes in first
-        "config_len": len(bits),
-        "run_len": run_len,                            # 256 is encoded as 0 in the stream
         "out_pe": list(k.out_loc),
         "samples": res.samples,
         "sample_bytes": [s & 0xFF for s in res.samples],           # ui_in values
@@ -133,17 +130,14 @@ def edge_stimulus(k: Kernel, seed: int = 2, n: int = 32) -> List[int]:
 
 def check_vectors(d: Path) -> int:
     """Sanity-check written vector files against their own metadata. Returns the number of problems."""
-    from golden import Params, cfg_width, out_sel_width
+    from isa import Params
     bad = 0
     for f in sorted(d.glob("*.json")):
         v = json.loads(f.read_text())
         p = Params(**v["params"])
-        want = (sum(cfg_width(bool(m), p) for m in v["grid_mac"]) + out_sel_width(p) + 8)
         errs = []
         if v.get("format_version") != FORMAT_VERSION: errs.append("format_version")
-        if v["config_len"] != want or len(v["config_bits"]) != want: errs.append("config length")
         if not len(v["samples"]) == v["expected_cycles"] == len(v["expected_uo_out"]) == len(v["expected_out"]): errs.append("lengths")
-        if v["run_len"] != len(v["samples"]): errs.append("run_len")
         if [max(-128, min(127, x)) & 0xFF for x in v["expected_out"]] != v["expected_uo_out"]: errs.append("narrowing")
         print(f"{'ok  ' if not errs else 'BAD '} {f.name} {errs or ''}")
         bad += bool(errs)
