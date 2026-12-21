@@ -12,7 +12,9 @@
 //
 // The three control pins are asynchronous to clk, so each goes through a two-flop synchroniser. They all have the
 // same delay (2 cycles), so cfg_en and cfg_in stay lined up. The sample bus is not registered here.
-module lyra_top import lyra::*; (
+module lyra_top import lyra::*; #(
+    parameter logic [ROWS*COLS-1:0] GRID_MAC = '1      // bit r*C+c: 1 = MAC PE, 0 = ALU PE (all MAC by default)
+) (
     input  logic       clk,
     input  logic       rst_n,
     input  logic       ena,
@@ -44,7 +46,7 @@ module lyra_top import lyra::*; (
     DataBus   result_full;
     logic     done, flag;
 
-    core u_core (
+    core #(.GRID_MAC(GRID_MAC)) u_core (
         .clk         (clk),
         .rst_n       (rst_n),
         .run         (run_s[1]),

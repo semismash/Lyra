@@ -9,7 +9,8 @@
 
 module core import lyra::*; #(
     parameter int R = ROWS,
-    parameter int C = COLS
+    parameter int C = COLS,
+    parameter logic [R*C-1:0] GRID_MAC = '1      // bit r*C+c: 1 = MAC PE, 0 = ALU PE (all MAC by default)
 ) (
     input  logic     clk,
     input  logic     rst_n,
@@ -95,7 +96,9 @@ module core import lyra::*; #(
         .out_pe            (out_pe)
     );
 
-    cluster #(.R(R), .C(C)) u_cluster (
+    // ---------------- [changed] ----------------
+    cluster #(.R(R), .C(C), .GRID_MAC(GRID_MAC)) u_cluster (
+    // -------------------------------------------
         .clk               (clk),
         .rst_n             (rst_n),
         .run_en            (run),
