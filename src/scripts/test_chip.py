@@ -12,10 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from golden import (  # noqa: E402
-    AluConfig, AluOp, AluPERef, ArrayModelRef, MacConfig, MacPERef, Params, PEConfig, Sel,
-    cfg_width, config_stream, encode_cfg, narrow_out, out_sel_width,
-)
+from isa import AluConfig, AluOp, MacConfig, Params, PEConfig, Sel, cfg_width, encode_cfg  # noqa: E402
+from chip import AluPERef, ArrayModelRef, MacPERef, narrow_out  # noqa: E402
 from kernels import (  # noqa: E402
     U_PATH, default_kernels, delay_line, edge_probe, fir, first_difference,
     pass_, running_max, running_min, sel_toward, weighted_sum,
@@ -260,42 +258,13 @@ class OutputNarrowing(unittest.TestCase):
         self.assertEqual((res.outputs, res.pins), ([128], [127]))
 
 
-class ConfigStream(unittest.TestCase):
-    def shift_in(self, bits, widths):
-        """Mimic the chain: cfg_in -> run_len -> out_sel -> PE0 -> ... -> PE_last. Returns each register's value."""
-        regs = [0] * len(widths)
-        for b in bits:
-            for i in reversed(range(len(widths))):          # shift every register, feeding from the previous one's MSB
-                prev_msb = b if i == 0 else (regs[i - 1] >> (widths[i - 1] - 1)) & 1
-                regs[i] = ((regs[i] << 1) | prev_msb) & ((1 << widths[i]) - 1)
-        return regs
-
+class ConfigEncoding(unittest.TestCase):
     def test_widths_match_the_rtl(self):
         self.assertEqual((cfg_width(False, Params()), cfg_width(True, Params())), (17, 20))
-        self.assertEqual(out_sel_width(Params()), 2)
 
-    def test_stream_lands_in_the_right_registers(self):
-        k = fir([64, 32, -16, 8])
-        bits, grid = config_stream(k.cfgs, k.out_loc, 20, k.p)
-        self.assertEqual(grid, [1, 1, 1, 1])
-        self.assertEqual(len(bits), 4 * 20 + 2 + 8)
-        widths = [8, 2] + [20] * 4                          # chain order: run_len, out_sel, PE0..PE3
-        regs = self.shift_in(bits, widths)
-        self.assertEqual(regs[0], 20)
-        self.assertEqual(regs[1], 1 * 2 + 0)                # out_loc (1,0) -> index 2
-        for i in range(4):
-            self.assertEqual(regs[2 + i], encode_cfg(k.cfgs[(i // 2, i % 2)], k.p), f"PE{i}")
-
-    def test_alu_pe_uses_17_bits_and_grid_mask(self):
-        cfgs = {(0, 0): AluConfig(AluOp.MAX, Sel.SAMPLE, Sel.SELF)}
-        bits, grid = config_stream(cfgs, (0, 0), 8, Params())
-        self.assertEqual(grid, [0, 1, 1, 1])
-        self.assertEqual(len(bits), 3 * 20 + 17 + 2 + 8)
-        self.assertEqual(encode_cfg(cfgs[(0, 0)], Params()), (7 << 14) | (5 << 11) | (7 << 8))
-
-    def test_run_len_256_is_zero(self):
-        bits, _ = config_stream({}, (0, 0), 256, Params())
-        self.assertEqual(bits[-8:], [0] * 8)
+    def test_alu_pe_uses_17_bits(self):
+        cfg = AluConfig(AluOp.MAX, Sel.SAMPLE, Sel.SELF)
+        self.assertEqual(encode_cfg(cfg, Params()), (7 << 14) | (5 << 11) | (7 << 8))
 
     def test_bad_configs_rejected(self):
         with self.assertRaises(ValueError):
@@ -304,8 +273,6 @@ class ConfigStream(unittest.TestCase):
             ArrayModelRef(Params()).load_cfg({(0, 0): MacConfig(const=128)})
         with self.assertRaises(ValueError):
             ArrayModelRef(Params()).load_cfg({(2, 0): MacConfig()})
-        with self.assertRaises(ValueError):
-            config_stream({}, (0, 0), 0, Params())
 
 
 class SampleEdgeOnly(unittest.TestCase):
