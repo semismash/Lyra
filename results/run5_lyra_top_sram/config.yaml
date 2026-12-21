@@ -13,14 +13,18 @@ VERILOG_FILES:
 # the SRAM macro is NOT in VERILOG_FILES, it is declared under MACROS below
 USE_SLANG: true
 CLOCK_PORT: clk
-CLOCK_PERIOD: 20                 # 50 MHz target. Closing at 16.67 would be 60 MHz (see notes)
+CLOCK_PERIOD: 20                 # 50 MHz target. Use 16.67 to test 60 MHz
 
-# ---- floorplan: one 2x2 TT tile footprint (420 x 314 um, unverified, see notes) ----
+# ---- floorplan: the real Tiny Tapeout IHP 2x2 tile ----
+# Numbers come from tt-support-tools/tech/ihp-sg13g2/def/tt_block_2x2_pgvdd.def:
+# DIEAREA 419.52 x 313.74 um, rows start at (2.88, 3.78), 862 sites wide, 81 rows.
 FP_SIZING: absolute
-DIE_AREA: [0, 0, 420, 314]
-# Same as the default margins (12 site widths left/right, 4 site heights top/bottom),
-# written out so the macro position below is exact. Height is 75 rows of 3.78 um.
-CORE_AREA: [5.76, 15.12, 414.24, 298.62]
+DIE_AREA: [0, 0, 419.52, 313.74]
+CORE_AREA: [2.88, 3.78, 416.64, 309.96]
+# All 43 signal pins are fixed by the template on the TOP edge (y = 313.24), x about 30-191 um.
+# Copy the DEF next to this file first (see the run notes). Match mode is strict: the design
+# must have exactly the template's pins, which lyra_top does.
+FP_DEF_TEMPLATE: dir::tt_block_2x2_pgvdd.def
 
 MACROS:
   RM_IHPSG13_1P_256x8_c3_bm_bist:
@@ -34,33 +38,29 @@ MACROS:
       "*slow*": ["pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x8_c3_bm_bist_slow_1p08V_125C.lib"]
     instances:
       u_core.u_mem.u_macro:
-        # 236.8 x 74.1 um, orientation N (all signal pins on its bottom edge).
-        # Flush against the top-left of the core: top edge at 298.5 (core top 298.62),
-        # left edge at 6.0 (core left 5.76). All remaining space is one open region
-        # below and to the right, with no thin strips beside the macro.
-        location: [6.0, 224.4]
-        orientation: N
+        # 236.8 x 74.1 um. Bottom-left of the core, flipped (FS) so that its signal pins
+        # (on its bottom edge when unflipped) face UP, toward the logic and the top-edge
+        # chip pins. Location is the lower-left corner of the placed macro.
+        # Occupies x 2.88-239.68, y 3.78-77.88.
+        location: [2.88, 3.78]
+        orientation: FS
 
 # ---- power ----
+# This PDK's supply nets are VPWR / VGND (resolved.json: VDD_PIN, GND_PIN).
 PDN_CFG: dir::pdn_cfg.tcl        # custom macro grid, see that file
 PDN_MACRO_CONNECTIONS:           # format: "instance vdd_net gnd_net vdd_pin gnd_pin"
   - "u_core.u_mem.u_macro VPWR VGND VDDARRAY! VSS!"
   - "u_core.u_mem.u_macro VPWR VGND VDD! VSS!"
 
 # ---- placement / routing ----
-# Run 1: 55 gave GPL-0302 ("target density too low"). Estimated area use this run is
-# about 64% of the free area before repair buffers, so aim a little above it.
 PL_TARGET_DENSITY_PCT: 70
 GRT_ADJUSTMENT: 0.15
 FP_MACRO_HORIZONTAL_HALO: 15
 FP_MACRO_VERTICAL_HALO: 20
 
 # ---- signoff ----
-# All DRC errors in run 1 were inside the SRAM macro's own cells. Keep the checks running
+# All DRC errors so far were inside the SRAM macro's own cells. Keep the checks running
 # (so errors outside the macro still show up) but do not let them fail the flow.
 ERROR_ON_MAGIC_DRC: false
 ERROR_ON_KLAYOUT_DRC: false
-# LVS stays on: we need its report to confirm the macro is now connected. The Netgen step
-# will probably still crash at the very end on the JSON parse (the report is written first).
-# Once the report ends in a clean result, set this to false for later runs.
-RUN_LVS: true
+RUN_LVS: true                    # LVS passed in run 2 and did not crash
