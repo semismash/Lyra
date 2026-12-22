@@ -1,0 +1,750 @@
+{
+  "suite": "coverage",
+  "meta": {
+    "date": "2026-12-22T11:48:17+05:30",
+    "commit": "0df7939",
+    "dirty": true,
+    "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
+    "cocotb": "2.1.0",
+    "python": "3.14.7",
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.42"
+  },
+  "runs": [
+    {
+      "module": "test_lyra",
+      "grid": "1111",
+      "label": "(coverage)",
+      "env": {
+        "LYRA_N": "200"
+      },
+      "tests": [
+        {
+          "name": "test_reset_idle",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_accumulates",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.015
+        },
+        {
+          "name": "test_done_timing",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.255
+        },
+        {
+          "name": "test_active_slot_write_sets_flag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.004
+        },
+        {
+          "name": "test_reserved_opcode",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.004
+        },
+        {
+          "name": "test_partial_byte_dropped",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.014
+        },
+        {
+          "name": "test_reload_mid_run",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.007
+        },
+        {
+          "name": "test_wait_extremes",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.474
+        },
+        {
+          "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.007
+        },
+        {
+          "name": "test_accumulator_rails",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.155
+        },
+        {
+          "name": "test_mac_operand_clamp",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.046
+        },
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.973
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_cov/run_test_lyra_coverage_",
+      "seconds": 15.6,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "1111",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.015
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.0
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 6.197
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.065
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_cov/run_test_ops_coverage_",
+      "seconds": 7.0,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_kernels",
+      "grid": "1111",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_vectors",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.223
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_cov/run_test_kernels_coverage_",
+      "seconds": 0.8,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0000",
+      "label": "(coverage)",
+      "env": {
+        "LYRA_N": "200"
+      },
+      "tests": [
+        {
+          "name": "test_reset_idle",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_accumulates",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.012
+        },
+        {
+          "name": "test_done_timing",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.214
+        },
+        {
+          "name": "test_active_slot_write_sets_flag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_reserved_opcode",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_partial_byte_dropped",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.012
+        },
+        {
+          "name": "test_reload_mid_run",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.006
+        },
+        {
+          "name": "test_wait_extremes",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.406
+        },
+        {
+          "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.005
+        },
+        {
+          "name": "test_accumulator_rails",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.13
+        },
+        {
+          "name": "test_mac_operand_clamp",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.0
+        },
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.763
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000_cov/run_test_lyra_coverage_",
+      "seconds": 15.2,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "0000",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.011
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 4.716
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.0
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.057
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000_cov/run_test_ops_coverage_",
+      "seconds": 5.5,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_kernels",
+      "grid": "0000",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_vectors",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.071
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000_cov/run_test_kernels_coverage_",
+      "seconds": 0.8,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0110",
+      "label": "(coverage)",
+      "env": {
+        "LYRA_N": "200"
+      },
+      "tests": [
+        {
+          "name": "test_reset_idle",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_accumulates",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.013
+        },
+        {
+          "name": "test_done_timing",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.236
+        },
+        {
+          "name": "test_active_slot_write_sets_flag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.004
+        },
+        {
+          "name": "test_reserved_opcode",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.004
+        },
+        {
+          "name": "test_partial_byte_dropped",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.013
+        },
+        {
+          "name": "test_reload_mid_run",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.006
+        },
+        {
+          "name": "test_wait_extremes",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.453
+        },
+        {
+          "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.006
+        },
+        {
+          "name": "test_accumulator_rails",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.148
+        },
+        {
+          "name": "test_mac_operand_clamp",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.042
+        },
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.942
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_cov/run_test_lyra_coverage_",
+      "seconds": 15.7,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "0110",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.012
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.585
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 3.017
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.065
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_cov/run_test_ops_coverage_",
+      "seconds": 6.6,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_kernels",
+      "grid": "0110",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_vectors",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.149
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_cov/run_test_kernels_coverage_",
+      "seconds": 0.7,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1010",
+      "label": "(coverage)",
+      "env": {
+        "LYRA_N": "200"
+      },
+      "tests": [
+        {
+          "name": "test_reset_idle",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.002
+        },
+        {
+          "name": "test_accumulates",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.01
+        },
+        {
+          "name": "test_done_timing",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.246
+        },
+        {
+          "name": "test_active_slot_write_sets_flag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.004
+        },
+        {
+          "name": "test_reserved_opcode",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.004
+        },
+        {
+          "name": "test_partial_byte_dropped",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.013
+        },
+        {
+          "name": "test_reload_mid_run",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.007
+        },
+        {
+          "name": "test_wait_extremes",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.463
+        },
+        {
+          "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.006
+        },
+        {
+          "name": "test_accumulator_rails",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.149
+        },
+        {
+          "name": "test_mac_operand_clamp",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.043
+        },
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 3.256
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010_cov/run_test_lyra_coverage_",
+      "seconds": 16.1,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "1010",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.014
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.473
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.927
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.067
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010_cov/run_test_ops_coverage_",
+      "seconds": 6.2,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_kernels",
+      "grid": "1010",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_vectors",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.107
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010_cov/run_test_kernels_coverage_",
+      "seconds": 0.8,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "summary": [
+    {
+      "grid": "1111",
+      "dat_files": 3,
+      "total": {
+        "hit": 264,
+        "points": 296,
+        "percent": 89.0
+      },
+      "files": {
+        "cluster.sv": {
+          "uncovered_points": 0
+        },
+        "core.sv": {
+          "uncovered_points": 0
+        },
+        "cu.sv": {
+          "uncovered_points": 1
+        },
+        "fill.sv": {
+          "uncovered_points": 0
+        },
+        "lyra.sv": {
+          "uncovered_points": 5
+        },
+        "mac.sv": {
+          "uncovered_points": 3
+        },
+        "mem.sv": {
+          "uncovered_points": 0
+        },
+        "top.sv": {
+          "uncovered_points": 1
+        }
+      },
+      "note": ""
+    },
+    {
+      "grid": "0000",
+      "dat_files": 3,
+      "total": {
+        "hit": 252,
+        "points": 282,
+        "percent": 89.0
+      },
+      "files": {
+        "alu.sv": {
+          "uncovered_points": 3
+        },
+        "cluster.sv": {
+          "uncovered_points": 0
+        },
+        "core.sv": {
+          "uncovered_points": 0
+        },
+        "cu.sv": {
+          "uncovered_points": 1
+        },
+        "fill.sv": {
+          "uncovered_points": 0
+        },
+        "lyra.sv": {
+          "uncovered_points": 5
+        },
+        "mem.sv": {
+          "uncovered_points": 0
+        },
+        "top.sv": {
+          "uncovered_points": 1
+        }
+      },
+      "note": ""
+    },
+    {
+      "grid": "0110",
+      "dat_files": 3,
+      "total": {
+        "hit": 311,
+        "points": 345,
+        "percent": 90.0
+      },
+      "files": {
+        "alu.sv": {
+          "uncovered_points": 3
+        },
+        "cluster.sv": {
+          "uncovered_points": 0
+        },
+        "core.sv": {
+          "uncovered_points": 0
+        },
+        "cu.sv": {
+          "uncovered_points": 1
+        },
+        "fill.sv": {
+          "uncovered_points": 0
+        },
+        "lyra.sv": {
+          "uncovered_points": 5
+        },
+        "mac.sv": {
+          "uncovered_points": 3
+        },
+        "mem.sv": {
+          "uncovered_points": 0
+        },
+        "top.sv": {
+          "uncovered_points": 1
+        }
+      },
+      "note": ""
+    },
+    {
+      "grid": "1010",
+      "dat_files": 3,
+      "total": {
+        "hit": 309,
+        "points": 345,
+        "percent": 89.0
+      },
+      "files": {
+        "alu.sv": {
+          "uncovered_points": 3
+        },
+        "cluster.sv": {
+          "uncovered_points": 0
+        },
+        "core.sv": {
+          "uncovered_points": 0
+        },
+        "cu.sv": {
+          "uncovered_points": 1
+        },
+        "fill.sv": {
+          "uncovered_points": 0
+        },
+        "lyra.sv": {
+          "uncovered_points": 5
+        },
+        "mac.sv": {
+          "uncovered_points": 3
+        },
+        "mem.sv": {
+          "uncovered_points": 0
+        },
+        "top.sv": {
+          "uncovered_points": 1
+        }
+      },
+      "note": ""
+    }
+  ]
+}

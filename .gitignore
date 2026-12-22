@@ -69,6 +69,8 @@ Testing/
 
 # project
 local/
+src/tb/sim_build_*/
 __pycache__/
+*.pyc
 lyra-commands.md
 .obsidian/

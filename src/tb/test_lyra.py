@@ -285,6 +285,49 @@ async def test_acc_survives_switch(dut):
 
 
 @cocotb.test()
+async def test_accumulator_rails(dut):
+    """Every PE's accumulator is driven into both 16-bit rails and back out, one PE at a time. The random tests never get
+    near +-32767, so this is the only test of the saturation direction. uo_out narrows the accumulator to 8 bits (so the
+    rails read 127 and 128 = -128), and the windows below are chosen so that a wrap-around or a swapped clamp cannot hide:
+      +127 per clock: rail reached after ~260 clocks            -> 127 held
+      then -128 per clock for 100 clocks: acc stays >= 19967     -> still 127 (a wrapped acc would read negative)
+      then -128 per clock until the negative rail (~410 more)    -> 128 held
+      then +127 per clock for 100 clocks: acc stays <= -20068    -> still 128
+    The expected values come from this arithmetic, not from the model."""
+    for pe in range(P.n_pe):
+        await reset(dut)
+        pins, _ = load([LdCtx(0, pe, count_cfg(pe)), Out(pe), End()])
+        base = 2 + len(pins)
+        stim = idle(2) + pins + [Pins(127)] * 400 + [Pins(0x80)] * 800 + [Pins(127)] * 100
+        exp = await check(dut, stim, f"rails PE{pe}")
+        out = [o.uo_out for o in exp]
+        for lo, hi, want, what in ((330, 400, 127, "positive rail"), (400, 500, 127, "coming down from the positive rail"),
+                                   (1160, 1200, 128, "negative rail"), (1200, 1300, 128, "coming up from the negative rail")):
+            bad = [(base + t, out[base + t]) for t in range(lo, hi) if out[base + t] != want]
+            assert not bad, f"PE{pe} {what}: uo_out should be {want} for cycles {base + lo}..{base + hi - 1}, got {bad[:4]}"
+
+
+@cocotb.test()
+async def test_mac_operand_clamp(dut):
+    """A MAC clamps each operand to int8 before multiplying. PE1 (a MAC) reads PE0's accumulator through W, times 1, so its
+    accumulator is clamp8(PE0.acc). PE0 counts by +-127 per clock, so it passes through every 16-bit value on its way to the
+    rail, including the ones next to the clamp thresholds (e.g. 16384..16511, -16512..-16385). Once PE0 is beyond int8, PE1 must
+    sit on 127 (uo_out 127) or -128 (uo_out 128) for the whole run, with no glitch on the way. Needs PE1 to be a MAC."""
+    if not GRID_MAC[1]:
+        dut._log.info("PE1 is an ALU in this layout: skipped")
+        return
+    pe1 = MacConfig(Sel.W, Sel.CONST, Sel.ZERO, 1, 0)
+    for sample, want in ((0x81, 128), (127, 127)):        # -127 and +127 per clock
+        await reset(dut)
+        pins, _ = load([LdCtx(0, 0, count_cfg(0)), LdCtx(0, 1, pe1), Out(1), End()])
+        base = 2 + len(pins)
+        stim = idle(2) + pins + [Pins(sample)] * 700
+        exp = await check(dut, stim, f"mac operand clamp, sample {sample}")
+        bad = [(t, exp[t].uo_out) for t in range(base + 60, len(stim)) if exp[t].uo_out != want]
+        assert not bad, f"PE1 should hold {want} once PE0 is beyond int8; first deviations (cycle, uo_out): {bad[:4]}"
+
+
+@cocotb.test()
 async def test_random(dut):
     """Constrained-random scenarios, same generator as the Verilator comparison. Prints the seed."""
     seed = int(os.environ.get("LYRA_SEED", random.SystemRandom().randrange(1 << 30)))

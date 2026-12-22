@@ -1,0 +1,156 @@
+{
+  "suite": "funcov",
+  "meta": {
+    "date": "2026-12-22T11:46:42+05:30",
+    "commit": "0df7939",
+    "dirty": true,
+    "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
+    "cocotb": "2.1.0",
+    "python": "3.14.7",
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.42"
+  },
+  "runs": [],
+  "programs_generated": 2000,
+  "seeds": "101,202,303,404,505,606",
+  "table": {
+    "instruction": {
+      "distinct": 6,
+      "total": 359630,
+      "never_exercised": [],
+      "counts": {
+        "End": 48000,
+        "LdCtx": 124568,
+        "Out": 53068,
+        "Reserved": 9348,
+        "Switch": 62185,
+        "Wait": 62461
+      }
+    },
+    "alu_op": {
+      "distinct": 8,
+      "total": 62161,
+      "never_exercised": [],
+      "counts": {
+        "ADD": 7639,
+        "AND": 7790,
+        "MAX": 7833,
+        "MIN": 7891,
+        "OR": 7808,
+        "SRA": 8017,
+        "SUB": 7667,
+        "XOR": 7516
+      }
+    },
+    "mac_shift": {
+      "distinct": 8,
+      "total": 62407,
+      "never_exercised": [],
+      "counts": {
+        "0": 7814,
+        "1": 7795,
+        "2": 7909,
+        "3": 7824,
+        "4": 7560,
+        "5": 7696,
+        "6": 7816,
+        "7": 7993
+      }
+    },
+    "sel_a": {
+      "distinct": 8,
+      "total": 124568,
+      "never_exercised": [],
+      "counts": {
+        "CONST": 15730,
+        "E": 15542,
+        "N": 15581,
+        "S": 15667,
+        "SAMPLE": 15346,
+        "SELF": 15598,
+        "W": 15518,
+        "ZERO": 15586
+      }
+    },
+    "sel_b": {
+      "distinct": 8,
+      "total": 124568,
+      "never_exercised": [],
+      "counts": {
+        "CONST": 15662,
+        "E": 15526,
+        "N": 15347,
+        "S": 15595,
+        "SAMPLE": 15459,
+        "SELF": 15928,
+        "W": 15494,
+        "ZERO": 15557
+      }
+    },
+    "sel_c": {
+      "distinct": 8,
+      "total": 62407,
+      "never_exercised": [],
+      "counts": {
+        "CONST": 7836,
+        "E": 7771,
+        "N": 7873,
+        "S": 7781,
+        "SAMPLE": 7863,
+        "SELF": 7782,
+        "W": 7797,
+        "ZERO": 7704
+      }
+    },
+    "ldctx_slot": {
+      "distinct": 2,
+      "total": 124568,
+      "never_exercised": [],
+      "counts": {
+        "0": 62386,
+        "1": 62182
+      }
+    },
+    "ldctx_pe": {
+      "distinct": 4,
+      "total": 124568,
+      "never_exercised": [],
+      "counts": {
+        "0": 31052,
+        "1": 31224,
+        "2": 31477,
+        "3": 30815
+      }
+    },
+    "switch_vector": {
+      "distinct": 16,
+      "total": 62185,
+      "never_exercised": [],
+      "counts": {}
+    },
+    "wait": {
+      "distinct": 8,
+      "total": 62461,
+      "never_exercised": [],
+      "counts": {
+        "0": 7755,
+        "1": 7820,
+        "2": 7793,
+        "20": 7889,
+        "3": 7708,
+        "40": 7913,
+        "5": 7839,
+        "9": 7744
+      }
+    },
+    "reserved_opcode": {
+      "distinct": 3,
+      "total": 9348,
+      "never_exercised": [],
+      "counts": {
+        "5": 3178,
+        "6": 3113,
+        "7": 3057
+      }
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "suite": "ops",
+  "meta": {
+    "date": "2026-12-22T11:46:21+05:30",
+    "commit": "0df7939",
+    "dirty": true,
+    "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
+    "cocotb": "2.1.0",
+    "python": "3.14.7",
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.42"
+  },
+  "runs": [
+    {
+      "module": "test_ops",
+      "grid": "1111",
+      "label": "",
+      "env": {
+        "LYRA_OPS_FULL": "0"
+      },
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.019
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.0
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 4.808
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.054
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_ops",
+      "seconds": 6.4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "0000",
+      "label": "",
+      "env": {
+        "LYRA_OPS_FULL": "0"
+      },
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.017
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 3.986
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.0
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.053
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_ops",
+      "seconds": 4.9,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "0110",
+      "label": "",
+      "env": {
+        "LYRA_OPS_FULL": "0"
+      },
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.017
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.069
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.419
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.053
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_ops",
+      "seconds": 5.4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "1010",
+      "label": "",
+      "env": {
+        "LYRA_OPS_FULL": "0"
+      },
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.017
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.087
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.447
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.053
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_ops",
+      "seconds": 5.5,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "full": false
+}

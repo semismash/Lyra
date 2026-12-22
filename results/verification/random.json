@@ -1,0 +1,568 @@
+{
+  "suite": "random",
+  "meta": {
+    "date": "2026-12-22T11:58:58+05:30",
+    "commit": "0df7939",
+    "dirty": true,
+    "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
+    "cocotb": "2.1.0",
+    "python": "3.14.7",
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.42"
+  },
+  "runs": [
+    {
+      "module": "test_lyra",
+      "grid": "1111",
+      "label": "seed 101, n=2000",
+      "env": {
+        "LYRA_SEED": "101",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 27.659
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_101_n_2000",
+      "seconds": 28.9,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1111",
+      "label": "seed 202, n=2000",
+      "env": {
+        "LYRA_SEED": "202",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 26.617
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_202_n_2000",
+      "seconds": 27.2,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1111",
+      "label": "seed 303, n=2000",
+      "env": {
+        "LYRA_SEED": "303",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 27.893
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_303_n_2000",
+      "seconds": 28.4,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1111",
+      "label": "seed 404, n=2000",
+      "env": {
+        "LYRA_SEED": "404",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 27.74
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_404_n_2000",
+      "seconds": 28.2,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1111",
+      "label": "seed 505, n=2000",
+      "env": {
+        "LYRA_SEED": "505",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 27.76
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_505_n_2000",
+      "seconds": 28.4,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1111",
+      "label": "seed 606, n=2000",
+      "env": {
+        "LYRA_SEED": "606",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 27.099
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_606_n_2000",
+      "seconds": 27.7,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0000",
+      "label": "seed 101, n=2000",
+      "env": {
+        "LYRA_SEED": "101",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 24.531
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_101_n_2000",
+      "seconds": 25.8,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0000",
+      "label": "seed 202, n=2000",
+      "env": {
+        "LYRA_SEED": "202",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 23.569
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_202_n_2000",
+      "seconds": 24.1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0000",
+      "label": "seed 303, n=2000",
+      "env": {
+        "LYRA_SEED": "303",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 23.844
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_303_n_2000",
+      "seconds": 24.3,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0000",
+      "label": "seed 404, n=2000",
+      "env": {
+        "LYRA_SEED": "404",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 23.922
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_404_n_2000",
+      "seconds": 24.4,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0000",
+      "label": "seed 505, n=2000",
+      "env": {
+        "LYRA_SEED": "505",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 23.91
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_505_n_2000",
+      "seconds": 24.5,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0000",
+      "label": "seed 606, n=2000",
+      "env": {
+        "LYRA_SEED": "606",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 24.961
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_606_n_2000",
+      "seconds": 25.8,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0110",
+      "label": "seed 101, n=2000",
+      "env": {
+        "LYRA_SEED": "101",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 26.19
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_101_n_2000",
+      "seconds": 27.2,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0110",
+      "label": "seed 202, n=2000",
+      "env": {
+        "LYRA_SEED": "202",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 26.214
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_202_n_2000",
+      "seconds": 26.6,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0110",
+      "label": "seed 303, n=2000",
+      "env": {
+        "LYRA_SEED": "303",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 26.488
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_303_n_2000",
+      "seconds": 27.0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0110",
+      "label": "seed 404, n=2000",
+      "env": {
+        "LYRA_SEED": "404",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 25.968
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_404_n_2000",
+      "seconds": 26.4,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0110",
+      "label": "seed 505, n=2000",
+      "env": {
+        "LYRA_SEED": "505",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 25.888
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_505_n_2000",
+      "seconds": 26.3,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "0110",
+      "label": "seed 606, n=2000",
+      "env": {
+        "LYRA_SEED": "606",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 25.323
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_606_n_2000",
+      "seconds": 25.7,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1010",
+      "label": "seed 101, n=2000",
+      "env": {
+        "LYRA_SEED": "101",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 25.839
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_101_n_2000",
+      "seconds": 26.7,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1010",
+      "label": "seed 202, n=2000",
+      "env": {
+        "LYRA_SEED": "202",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 27.663
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_202_n_2000",
+      "seconds": 28.3,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1010",
+      "label": "seed 303, n=2000",
+      "env": {
+        "LYRA_SEED": "303",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 26.73
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_303_n_2000",
+      "seconds": 27.3,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1010",
+      "label": "seed 404, n=2000",
+      "env": {
+        "LYRA_SEED": "404",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 26.023
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_404_n_2000",
+      "seconds": 26.5,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1010",
+      "label": "seed 505, n=2000",
+      "env": {
+        "LYRA_SEED": "505",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 26.331
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_505_n_2000",
+      "seconds": 26.8,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "1010",
+      "label": "seed 606, n=2000",
+      "env": {
+        "LYRA_SEED": "606",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 26.067
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_606_n_2000",
+      "seconds": 26.6,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "seeds": "101,202,303,404,505,606",
+  "n": 2000
+}
