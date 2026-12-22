@@ -1,9 +1,9 @@
 {
   "suite": "monitors",
   "meta": {
-    "date": "2026-12-22T18:30:00+05:30",
-    "commit": "89af96f",
-    "dirty": true,
+    "date": "2026-12-22T19:45:13+05:30",
+    "commit": "314ce02",
+    "dirty": false,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
     "python": "3.14.7",
@@ -15,7 +15,7 @@
       "grid": "1111",
       "label": "",
       "env": {
-        "LYRA_N": "150",
+        "LYRA_N": "40",
         "LYRA_MON_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/monitors_1111_detail.json"
       },
       "tests": [
@@ -23,18 +23,18 @@
           "name": "test_invariants_random",
           "status": "pass",
           "detail": "",
-          "seconds": 4.554
+          "seconds": 1.011
         },
         {
           "name": "test_invariants_paused",
           "status": "pass",
           "detail": "",
-          "seconds": 3.871
+          "seconds": 0.827
         }
       ],
       "error": null,
       "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_mon/run_test_monitors",
-      "seconds": 9.8,
+      "seconds": 8.7,
       "passed": 2,
       "failed": 0,
       "skipped": 0,
@@ -42,12 +42,12 @@
         "random": {
           "test": "random",
           "counts": {
-            "cycles": 78845,
-            "run_low_cycles": 749,
-            "exec_cycles": 1757,
-            "cfg_we": 597,
-            "sw_en": 327,
-            "out_set": 248,
+            "cycles": 18167,
+            "run_low_cycles": 199,
+            "exec_cycles": 358,
+            "cfg_we": 133,
+            "sw_en": 63,
+            "out_set": 44,
             "pc_back_steps": 0
           },
           "violations": 0,
@@ -56,13 +56,13 @@
         "paused": {
           "test": "paused",
           "counts": {
-            "cycles": 78550,
-            "run_low_cycles": 5416,
-            "exec_cycles": 1624,
-            "cfg_we": 537,
-            "sw_en": 273,
-            "out_set": 258,
-            "pc_back_steps": 24
+            "cycles": 16920,
+            "run_low_cycles": 1423,
+            "exec_cycles": 401,
+            "cfg_we": 143,
+            "sw_en": 79,
+            "out_set": 68,
+            "pc_back_steps": 5
           },
           "violations": 0,
           "first": []
@@ -74,7 +74,7 @@
       "grid": "0110",
       "label": "",
       "env": {
-        "LYRA_N": "150",
+        "LYRA_N": "40",
         "LYRA_MON_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/monitors_0110_detail.json"
       },
       "tests": [
@@ -82,18 +82,18 @@
           "name": "test_invariants_random",
           "status": "pass",
           "detail": "",
-          "seconds": 4.46
+          "seconds": 1.125
         },
         {
           "name": "test_invariants_paused",
           "status": "pass",
           "detail": "",
-          "seconds": 3.793
+          "seconds": 0.986
         }
       ],
       "error": null,
       "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_mon/run_test_monitors",
-      "seconds": 9.5,
+      "seconds": 8.4,
       "passed": 2,
       "failed": 0,
       "skipped": 0,
@@ -101,12 +101,12 @@
         "random": {
           "test": "random",
           "counts": {
-            "cycles": 78045,
-            "run_low_cycles": 749,
-            "exec_cycles": 1682,
-            "cfg_we": 544,
-            "sw_en": 302,
-            "out_set": 251,
+            "cycles": 20391,
+            "run_low_cycles": 199,
+            "exec_cycles": 421,
+            "cfg_we": 127,
+            "sw_en": 84,
+            "out_set": 59,
             "pc_back_steps": 0
           },
           "violations": 0,
@@ -115,13 +115,13 @@
         "paused": {
           "test": "paused",
           "counts": {
-            "cycles": 78177,
-            "run_low_cycles": 5858,
-            "exec_cycles": 1747,
-            "cfg_we": 594,
-            "sw_en": 332,
-            "out_set": 273,
-            "pc_back_steps": 41
+            "cycles": 20603,
+            "run_low_cycles": 1628,
+            "exec_cycles": 426,
+            "cfg_we": 148,
+            "sw_en": 85,
+            "out_set": 69,
+            "pc_back_steps": 7
           },
           "violations": 0,
           "first": []

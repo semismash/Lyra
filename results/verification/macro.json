@@ -1,9 +1,9 @@
 {
   "suite": "macro",
   "meta": {
-    "date": "2026-12-22T18:30:22+05:30",
-    "commit": "89af96f",
-    "dirty": true,
+    "date": "2026-12-22T19:45:47+05:30",
+    "commit": "314ce02",
+    "dirty": false,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
     "python": "3.14.7",
@@ -15,7 +15,7 @@
       "grid": "1111",
       "label": "(SRAM model)",
       "env": {
-        "LYRA_N": "100"
+        "LYRA_N": "30"
       },
       "tests": [
         {
@@ -28,13 +28,13 @@
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.009
+          "seconds": 0.01
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.22
+          "seconds": 0.229
         },
         {
           "name": "test_active_slot_write_sets_flag",
@@ -64,36 +64,36 @@
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.429
+          "seconds": 0.424
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.005
+          "seconds": 0.006
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.131
+          "seconds": 0.137
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.039
+          "seconds": 0.041
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 1.303
+          "seconds": 0.37
         }
       ],
       "error": null,
       "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_macro/run_test_lyra_SRAM_model_",
-      "seconds": 3.3,
+      "seconds": 8.3,
       "passed": 12,
       "failed": 0,
       "skipped": 0
@@ -108,12 +108,12 @@
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.519
+          "seconds": 0.445
         }
       ],
       "error": null,
       "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_macro/run_test_kernels_SRAM_model_",
-      "seconds": 1.0,
+      "seconds": 1.1,
       "passed": 1,
       "failed": 0,
       "skipped": 0
