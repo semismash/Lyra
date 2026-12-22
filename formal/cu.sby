@@ -1,0 +1,28 @@
+[tasks]
+bmc normal
+bmc_noasw noasw
+cover normal
+prove_noasw noasw
+
+[options]
+bmc: mode bmc
+bmc: depth 50
+bmc_noasw: mode bmc
+bmc_noasw: depth 40
+cover: mode cover
+cover: depth 45
+prove_noasw: mode prove
+prove_noasw: depth 40
+
+[engines]
+smtbmc
+
+[script]
+normal: read_slang -j 1 --top cu_formal lyra.sv cu.sv cu_formal.sv
+noasw: read_slang -j 1 --top cu_formal -G NOASW=1 lyra.sv cu.sv cu_formal.sv
+prep -top cu_formal
+
+[files]
+../src/rtl/lyra.sv
+../src/rtl/core/cu.sv
+cu_formal.sv

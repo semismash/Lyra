@@ -1,0 +1,270 @@
+{
+  "suite": "boundary",
+  "meta": {
+    "date": "2026-12-22T18:27:09+05:30",
+    "commit": "89af96f",
+    "dirty": true,
+    "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
+    "cocotb": "2.1.0",
+    "python": "3.14.7",
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.42"
+  },
+  "runs": [
+    {
+      "module": "test_boundary",
+      "grid": "1111",
+      "label": "",
+      "env": {
+        "LYRA_PAUSE_N": "40"
+      },
+      "tests": [
+        {
+          "name": "test_full_memory",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.071
+        },
+        {
+          "name": "test_pc_wrap_no_end",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.074
+        },
+        {
+          "name": "test_load_longer_than_memory",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.059
+        },
+        {
+          "name": "test_back_to_back_waits",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.031
+        },
+        {
+          "name": "test_truncated_last_instruction",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.07
+        },
+        {
+          "name": "test_reload_alignment",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.276
+        },
+        {
+          "name": "test_run_pause_array",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.037
+        },
+        {
+          "name": "test_run_pause_cu",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.416
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_boundary",
+      "seconds": 2.7,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_boundary",
+      "grid": "0000",
+      "label": "",
+      "env": {
+        "LYRA_PAUSE_N": "40"
+      },
+      "tests": [
+        {
+          "name": "test_full_memory",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.057
+        },
+        {
+          "name": "test_pc_wrap_no_end",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.061
+        },
+        {
+          "name": "test_load_longer_than_memory",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.048
+        },
+        {
+          "name": "test_back_to_back_waits",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.029
+        },
+        {
+          "name": "test_truncated_last_instruction",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.093
+        },
+        {
+          "name": "test_reload_alignment",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.241
+        },
+        {
+          "name": "test_run_pause_array",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.033
+        },
+        {
+          "name": "test_run_pause_cu",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.393
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_boundary",
+      "seconds": 2.4,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_boundary",
+      "grid": "0110",
+      "label": "",
+      "env": {
+        "LYRA_PAUSE_N": "40"
+      },
+      "tests": [
+        {
+          "name": "test_full_memory",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.063
+        },
+        {
+          "name": "test_pc_wrap_no_end",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.068
+        },
+        {
+          "name": "test_load_longer_than_memory",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.052
+        },
+        {
+          "name": "test_back_to_back_waits",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.03
+        },
+        {
+          "name": "test_truncated_last_instruction",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.069
+        },
+        {
+          "name": "test_reload_alignment",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.275
+        },
+        {
+          "name": "test_run_pause_array",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.051
+        },
+        {
+          "name": "test_run_pause_cu",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.428
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_boundary",
+      "seconds": 2.7,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_boundary",
+      "grid": "1010",
+      "label": "",
+      "env": {
+        "LYRA_PAUSE_N": "40"
+      },
+      "tests": [
+        {
+          "name": "test_full_memory",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.065
+        },
+        {
+          "name": "test_pc_wrap_no_end",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.07
+        },
+        {
+          "name": "test_load_longer_than_memory",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.054
+        },
+        {
+          "name": "test_back_to_back_waits",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.038
+        },
+        {
+          "name": "test_truncated_last_instruction",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.073
+        },
+        {
+          "name": "test_reload_alignment",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.275
+        },
+        {
+          "name": "test_run_pause_array",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.036
+        },
+        {
+          "name": "test_run_pause_cu",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.429
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_boundary",
+      "seconds": 2.6,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

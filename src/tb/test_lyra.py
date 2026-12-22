@@ -12,6 +12,11 @@ Environment variables:
     LYRA_N      random scenarios (default 200)
     LYRA_GRID_MAC  PE types of the DUT, one char per PE, PE 3 first: "1111" = all MAC, "0000" = all ALU, "0110" = PE1 and
                 PE2 MAC. run_tests.py builds the DUT with the same layout (default "1111").
+    LYRA_ROWS, LYRA_COLS, LYRA_NSLOTS, LYRA_DATAW, LYRA_EDGE
+                array shape, context slots, data width and edge-only sampling of the DUT build (defaults 2, 2, 2, 16, 0).
+                They must match the RTL build; verify.py `variants` builds copies of the RTL to match.
+    LYRA_RANDINIT  1 = the DUT was built with random initial register values (verify.py `randinit`): the first reset is
+                followed by a 256-byte all-zero load, so the program memory is defined and matches the model.
 """
 import os
 import random
@@ -27,12 +32,36 @@ from chip import Chip, Outs, Pins, cycles_to_done, load_pins        # noqa: E402
 from isa import (AluConfig, AluOp, End, LdCtx, MacConfig, Out, Params, Reserved, Sel, Switch,   # noqa: E402
                  Wait, WAIT_MAX, assemble, load_bits, program_cycles)
 
-P = Params(n_slots=2)
+
+def _env(name: str, default: int) -> int:
+    return int(os.environ.get(name, default))
+
+
+P = Params(rows=_env("LYRA_ROWS", 2), cols=_env("LYRA_COLS", 2), n_slots=_env("LYRA_NSLOTS", 2),
+           data_w=_env("LYRA_DATAW", 16), sample_edge_only=bool(_env("LYRA_EDGE", 0)))
+RANDINIT = _env("LYRA_RANDINIT", 0) == 1
 GM = os.environ.get("LYRA_GRID_MAC", "1" * P.n_pe)
 GRID_MAC = [c == "1" for c in GM[::-1]]      # GRID_MAC[i] is PE i (bit i of the RTL parameter)
 assert len(GRID_MAC) == P.n_pe, f"LYRA_GRID_MAC needs {P.n_pe} characters"
 CHIP = Chip(P, GRID_MAC)              # one model for the whole simulation: the program memory has no reset, in the RTL
                                       # and in the model, so it must carry over from one test to the next
+
+
+# ---------------------------------------------------------------- helpers that keep the directed tests valid for any array
+# size (they are the identity on the default 2x2 / N = 2 build)
+def pe_n(k: int) -> int:
+    """PE number k, folded into the array (PE 0..3 on the 2x2)."""
+    return k % P.n_pe
+
+
+def slot_n(k: int) -> int:
+    """Slot number k, folded into the available slots."""
+    return k % P.n_slots
+
+
+def vec(*slots: int) -> list[int]:
+    """A switch vector for the whole array: PE i takes slots[i % len(slots)] (folded into the slots)."""
+    return [slot_n(slots[i % len(slots)]) for i in range(P.n_pe)]
 
 
 # ---------------------------------------------------------------- driver and monitor
@@ -56,6 +85,21 @@ async def reset(dut) -> None:
     for _ in range(3):
         await FallingEdge(dut.clk)
     CHIP.reset()
+    global _FILLED
+    if RANDINIT and not _FILLED:
+        # random power-up state: the program memory is undefined until it has been written. Fill all of it with zeros (the
+        # state the model starts in) and then reset again, so everything else is checked from a defined memory.
+        _FILLED = True
+        stim = idle(2) + load_pins(bytes(256)) + idle(30)
+        CHIP.run(stim)
+        await drive(dut, stim)
+        dut.rst_n.value = 0
+        for _ in range(3):
+            await FallingEdge(dut.clk)
+        CHIP.reset()
+
+
+_FILLED = False
 
 
 async def drive(dut, stim: list[Pins], first: bool = True) -> list[Outs]:
@@ -195,9 +239,9 @@ async def test_done_timing(dut):
     """`done` rises exactly cycles_to_done(cost) clocks after the last cfg_en clock, for programs of different cost."""
     await reset(dut)
     progs = [[End()],
-             [Out(1), End()],
-             [LdCtx(1, 0, hold_cfg(0)), Wait(7), End()],
-             [LdCtx(0, 1, count_cfg(1)), Switch([0, 1, 0, 1]), Wait(300), Out(2), End()],
+             [Out(pe_n(1)), End()],
+             [LdCtx(slot_n(1), 0, hold_cfg(0)), Wait(7), End()],
+             [LdCtx(0, pe_n(1), count_cfg(pe_n(1))), Switch(vec(0, 1, 0, 1)), Wait(300), Out(pe_n(2)), End()],
              [Wait(WAIT_MAX), End()]]
     for prog in progs:
         pins, last = load(prog)
@@ -213,6 +257,9 @@ async def test_done_timing(dut):
 @cocotb.test()
 async def test_active_slot_write_sets_flag(dut):
     """An LDCTX into the slot a PE is running sets the sticky flag; into the idle slot it does not."""
+    if P.n_slots < 2:
+        dut._log.info("one context slot: there is no idle slot, skipped")
+        return
     await reset(dut)
     quiet, last = load([LdCtx(1, 0, hold_cfg(0)), End()])            # slot 1 is not selected after reset
     exp = await check(dut, idle(2) + quiet + idle(20), "write to idle slot")
@@ -228,7 +275,7 @@ async def test_reserved_opcode(dut):
     """Opcodes 5..7 stop the CU like END and also raise flag."""
     for opc in (5, 6, 7):
         await reset(dut)
-        pins, last = load([Out(1), Reserved(opc)])
+        pins, last = load([Out(pe_n(1)), Reserved(opc)])
         exp = await check(dut, idle(2) + pins + idle(20), f"reserved opcode {opc}")
         assert exp[-1].done == 1 and exp[-1].flag == 1, f"opcode {opc}: done/flag = {exp[-1].done}/{exp[-1].flag}"
 
@@ -237,7 +284,7 @@ async def test_reserved_opcode(dut):
 async def test_partial_byte_dropped(dut):
     """A load cut in the middle of a byte drops that byte; the memory keeps what it had before."""
     await reset(dut)
-    full, last = load([LdCtx(0, 0, count_cfg(0)), LdCtx(0, 1, count_cfg(1)), Out(0), End()])
+    full, last = load([LdCtx(0, 0, count_cfg(0)), LdCtx(0, pe_n(1), count_cfg(pe_n(1))), Out(0), End()])
     for cut in (len(full) - 1, len(full) - 3, len(full) - 7, 5, 1):
         await reset(dut)
         stim = idle(2) + full[:cut] + idle(40, 17)
@@ -249,7 +296,7 @@ async def test_reload_mid_run(dut):
     """Reload a program while the array is running samples: accumulators and selects survive, the CU restarts."""
     await reset(dut)
     a, _ = load([LdCtx(0, 0, count_cfg(0)), Out(0), End()])
-    b, _ = load([Switch([1, 0, 0, 0]), LdCtx(1, 0, hold_cfg(0)), Out(0), End()])
+    b, _ = load([Switch(vec(1, 0, 0, 0)), LdCtx(slot_n(1), 0, hold_cfg(0)), Out(0), End()])
     rng = random.Random(5)
     stim = idle(2) + a + [Pins(rng.randrange(256)) for _ in range(60)] + b + [Pins(rng.randrange(256)) for _ in range(60)]
     await check(dut, stim, "reload mid run")
@@ -260,7 +307,7 @@ async def test_wait_extremes(dut):
     """WAIT 0 is a no-op, WAIT_MAX is the longest delay; both must match the model."""
     for n in (0, 1, WAIT_MAX):
         await reset(dut)
-        prog = [Wait(n), Out(3), Wait(n), End()]
+        prog = [Wait(n), Out(pe_n(3)), Wait(n), End()]
         pins, last = load(prog)
         stim = idle(2) + pins + idle(program_cycles(prog, P) + 20)
         await check(dut, stim, f"wait {n}")
@@ -270,15 +317,18 @@ async def test_wait_extremes(dut):
 async def test_acc_survives_switch(dut):
     """Switching slots changes the config, not the accumulator. PE0 slot 0 counts up by 1 per clock (either PE type), slot 1 holds; after
     switching to slot 1 the output must stay constant, and after switching back it resumes from the held value."""
+    if P.n_slots < 2:
+        dut._log.info("one context slot: nothing to switch to, skipped")
+        return
     await reset(dut)
     s0, s1 = count_cfg(0), hold_cfg(0)
     pins, _ = load([LdCtx(0, 0, s0), LdCtx(1, 0, s1), Out(0), End()])
-    sw_prog, sw_last = load([Switch([1, 0, 0, 0]), End()])
-    back, _ = load([Switch([0, 0, 0, 0]), End()])
+    sw_prog, sw_last = load([Switch(vec(1, 0, 0, 0)), End()])
+    back, _ = load([Switch(vec(0)), End()])
     one = lambda n: [Pins(1) for _ in range(n)]
     stim = idle(2, 1) + pins + one(30) + sw_prog + one(30) + back + one(30)
     exp = await check(dut, stim, "acc survives switch")
-    sw_done = 2 + len(pins) + 30 + sw_last + cycles_to_done(program_cycles([Switch([1, 0, 0, 0]), End()], P))
+    sw_done = 2 + len(pins) + 30 + sw_last + cycles_to_done(program_cycles([Switch(vec(1, 0, 0, 0)), End()], P))
     hold = [o.uo_out for o in exp[sw_done + 2: sw_done + 17]]
     assert len(set(hold)) == 1 and hold[0] > 0, f"slot 1 should hold the accumulator: {hold}"
     assert exp[-1].uo_out > hold[0], "accumulation should resume from the held value after switching back"
@@ -293,7 +343,10 @@ async def test_accumulator_rails(dut):
       then -128 per clock for 100 clocks: acc stays >= 19967     -> still 127 (a wrapped acc would read negative)
       then -128 per clock until the negative rail (~410 more)    -> 128 held
       then +127 per clock for 100 clocks: acc stays <= -20068    -> still 128
-    The expected values come from this arithmetic, not from the model."""
+    The expected values come from this arithmetic, not from the model. (16-bit data only: the rails move with the width.)"""
+    if P.data_w != 16:
+        dut._log.info(f"data width {P.data_w}: the rail windows are for 16 bits, skipped")
+        return
     for pe in range(P.n_pe):
         await reset(dut)
         pins, _ = load([LdCtx(0, pe, count_cfg(pe)), Out(pe), End()])
@@ -313,8 +366,8 @@ async def test_mac_operand_clamp(dut):
     accumulator is clamp8(PE0.acc). PE0 counts by +-127 per clock, so it passes through every 16-bit value on its way to the
     rail, including the ones next to the clamp thresholds (e.g. 16384..16511, -16512..-16385). Once PE0 is beyond int8, PE1 must
     sit on 127 (uo_out 127) or -128 (uo_out 128) for the whole run, with no glitch on the way. Needs PE1 to be a MAC."""
-    if not GRID_MAC[1]:
-        dut._log.info("PE1 is an ALU in this layout: skipped")
+    if P.n_pe < 2 or P.cols < 2 or P.data_w != 16 or not GRID_MAC[1]:
+        dut._log.info("needs 16-bit data and PE1 as a MAC to the east of PE0: skipped")
         return
     pe1 = MacConfig(Sel.W, Sel.CONST, Sel.ZERO, 1, 0)
     for sample, want in ((0x81, 128), (127, 127)):        # -127 and +127 per clock

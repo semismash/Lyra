@@ -1,0 +1,56 @@
+{
+  "suite": "lint",
+  "meta": {
+    "date": "2026-12-22T18:26:59+05:30",
+    "commit": "89af96f",
+    "dirty": true,
+    "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
+    "cocotb": "2.1.0",
+    "python": "3.14.7",
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.42"
+  },
+  "runs": [],
+  "checks": [
+    {
+      "name": "verilator lint, flop memory",
+      "status": "PASS",
+      "detail": "6 warnings (UNUSEDPARAM 5, UNUSEDSIGNAL 1)",
+      "warnings": {
+        "UNUSEDSIGNAL": 1,
+        "UNUSEDPARAM": 5
+      },
+      "seconds": 0.3,
+      "log": "%Warning-UNUSEDSIGNAL: /mnt/c/ExecutionEngine/Lyra/src/rtl/core/cluster.sv:19:37: Bits of signal are not used: 'cfg_rec'[23:20]\n                                                                                : ... note: In instance 'lyra_top.u_core.u_cluster'\n   19 |     input  Record                   cfg_rec,         \n      |                                     ^~~~~~~\n                       ... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.046\n                       ... Use \"/* verilator lint_off UNUSEDSIGNAL */\" and lint_on around source to disable this message.\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:36:19: Parameter is not used: 'SAMPLE_EDGE'\n                                                                       : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n   36 |     parameter int SAMPLE_EDGE = 1;             \n      |                   ^~~~~~~~~~~\n                      ... For warning description see https://verilator.org/warn/UNUSEDPARAM?v=5.046\n                      ... Use \"/* verilator lint_off UNUSEDPARAM */\" and lint_on around source to disable this message.\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:94:19: Parameter is not used: 'PE_IDX_W'\n                                                                       : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n   94 |     parameter int PE_IDX_W = (NUM_PES > 1) ? $clog2(NUM_PES) : 1;   \n      |                   ^~~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:110:19: Parameter is not used: 'WAIT_MAX'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  110 |     parameter int WAIT_MAX   = 2 ** WAIT_W - 1;                     \n      |                   ^~~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:150:19: Parameter is not used: 'LDCTX_X'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  150 |     parameter int LDCTX_X        = LDCTX_PE_LO - 1;             \n      |                   ^~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:155:19: Parameter is not used: 'SW_X'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  155 |     parameter int SW_X        = OPC_LO - 1;                     \n      |                   ^~~~\n%Error: Exiting due to 6 warning(s)\n"
+    },
+    {
+      "name": "verilator lint, FPGA build (32-bit data)",
+      "status": "PASS",
+      "detail": "6 warnings (UNUSEDPARAM 5, UNUSEDSIGNAL 1)",
+      "warnings": {
+        "UNUSEDSIGNAL": 1,
+        "UNUSEDPARAM": 5
+      },
+      "seconds": 0.4,
+      "log": "%Warning-UNUSEDSIGNAL: /mnt/c/ExecutionEngine/Lyra/src/rtl/core/cluster.sv:19:37: Bits of signal are not used: 'cfg_rec'[23:20]\n                                                                                : ... note: In instance 'lyra_top.u_core.u_cluster'\n   19 |     input  Record                   cfg_rec,         \n      |                                     ^~~~~~~\n                       ... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.046\n                       ... Use \"/* verilator lint_off UNUSEDSIGNAL */\" and lint_on around source to disable this message.\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:36:19: Parameter is not used: 'SAMPLE_EDGE'\n                                                                       : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n   36 |     parameter int SAMPLE_EDGE = 1;             \n      |                   ^~~~~~~~~~~\n                      ... For warning description see https://verilator.org/warn/UNUSEDPARAM?v=5.046\n                      ... Use \"/* verilator lint_off UNUSEDPARAM */\" and lint_on around source to disable this message.\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:94:19: Parameter is not used: 'PE_IDX_W'\n                                                                       : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n   94 |     parameter int PE_IDX_W = (NUM_PES > 1) ? $clog2(NUM_PES) : 1;   \n      |                   ^~~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:110:19: Parameter is not used: 'WAIT_MAX'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  110 |     parameter int WAIT_MAX   = 2 ** WAIT_W - 1;                     \n      |                   ^~~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:150:19: Parameter is not used: 'LDCTX_X'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  150 |     parameter int LDCTX_X        = LDCTX_PE_LO - 1;             \n      |                   ^~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:155:19: Parameter is not used: 'SW_X'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  155 |     parameter int SW_X        = OPC_LO - 1;                     \n      |                   ^~~~\n%Error: Exiting due to 6 warning(s)\n"
+    },
+    {
+      "name": "verilator lint, SRAM macro model",
+      "status": "PASS",
+      "detail": "19 warnings (STMTDLY 1, TIMESCALEMOD 10, UNUSEDPARAM 6, UNUSEDSIGNAL 2)",
+      "warnings": {
+        "TIMESCALEMOD": 10,
+        "STMTDLY": 1,
+        "UNUSEDSIGNAL": 2,
+        "UNUSEDPARAM": 6
+      },
+      "seconds": 0.4,
+      "log": "     ... Use \"/* verilator lint_off UNUSEDSIGNAL */\" and lint_on around source to disable this message.\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:36:19: Parameter is not used: 'SAMPLE_EDGE'\n                                                                       : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n   36 |     parameter int SAMPLE_EDGE = 1;             \n      |                   ^~~~~~~~~~~\n                      ... For warning description see https://verilator.org/warn/UNUSEDPARAM?v=5.046\n                      ... Use \"/* verilator lint_off UNUSEDPARAM */\" and lint_on around source to disable this message.\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:94:19: Parameter is not used: 'PE_IDX_W'\n                                                                       : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n   94 |     parameter int PE_IDX_W = (NUM_PES > 1) ? $clog2(NUM_PES) : 1;   \n      |                   ^~~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:100:19: Parameter is not used: 'MEM_DEPTH'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  100 |     parameter int MEM_DEPTH = 2 ** MEM_AW;                          \n      |                   ^~~~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:110:19: Parameter is not used: 'WAIT_MAX'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  110 |     parameter int WAIT_MAX   = 2 ** WAIT_W - 1;                     \n      |                   ^~~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:150:19: Parameter is not used: 'LDCTX_X'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  150 |     parameter int LDCTX_X        = LDCTX_PE_LO - 1;             \n      |                   ^~~~~~~\n%Warning-UNUSEDPARAM: /mnt/c/ExecutionEngine/Lyra/src/rtl/lyra.sv:155:19: Parameter is not used: 'SW_X'\n                                                                        : ... note: In instance 'lyra_top.u_core.u_cluster.gen_row[1].gen_col[1].gen_mac.u_ctx'\n  155 |     parameter int SW_X        = OPC_LO - 1;                     \n      |                   ^~~~\n%Warning-UNUSEDSIGNAL: /mnt/c/ExecutionEngine/Lyra/src/rtl/macro/RM_IHPSG13_1P_core_behavioral_bm_bist.v:49:33: Signal is not used: 'A_DLY'\n                                                                                                              : ... note: In instance 'lyra_top.u_core.u_mem.u_macro.i_SRAM_1P_behavioral_bm_bist'\n   49 | input wire                      A_DLY;  \n      |                                 ^~~~~\n"
+    },
+    {
+      "name": "yosys: no latches, no combinational loops",
+      "status": "PASS",
+      "detail": "read with slang frontend",
+      "seconds": 0.5
+    }
+  ]
+}

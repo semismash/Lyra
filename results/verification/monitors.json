@@ -1,0 +1,132 @@
+{
+  "suite": "monitors",
+  "meta": {
+    "date": "2026-12-22T18:30:00+05:30",
+    "commit": "89af96f",
+    "dirty": true,
+    "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
+    "cocotb": "2.1.0",
+    "python": "3.14.7",
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.42"
+  },
+  "runs": [
+    {
+      "module": "test_monitors",
+      "grid": "1111",
+      "label": "",
+      "env": {
+        "LYRA_N": "150",
+        "LYRA_MON_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/monitors_1111_detail.json"
+      },
+      "tests": [
+        {
+          "name": "test_invariants_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 4.554
+        },
+        {
+          "name": "test_invariants_paused",
+          "status": "pass",
+          "detail": "",
+          "seconds": 3.871
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_mon/run_test_monitors",
+      "seconds": 9.8,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "detail": {
+        "random": {
+          "test": "random",
+          "counts": {
+            "cycles": 78845,
+            "run_low_cycles": 749,
+            "exec_cycles": 1757,
+            "cfg_we": 597,
+            "sw_en": 327,
+            "out_set": 248,
+            "pc_back_steps": 0
+          },
+          "violations": 0,
+          "first": []
+        },
+        "paused": {
+          "test": "paused",
+          "counts": {
+            "cycles": 78550,
+            "run_low_cycles": 5416,
+            "exec_cycles": 1624,
+            "cfg_we": 537,
+            "sw_en": 273,
+            "out_set": 258,
+            "pc_back_steps": 24
+          },
+          "violations": 0,
+          "first": []
+        }
+      }
+    },
+    {
+      "module": "test_monitors",
+      "grid": "0110",
+      "label": "",
+      "env": {
+        "LYRA_N": "150",
+        "LYRA_MON_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/monitors_0110_detail.json"
+      },
+      "tests": [
+        {
+          "name": "test_invariants_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 4.46
+        },
+        {
+          "name": "test_invariants_paused",
+          "status": "pass",
+          "detail": "",
+          "seconds": 3.793
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_mon/run_test_monitors",
+      "seconds": 9.5,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "detail": {
+        "random": {
+          "test": "random",
+          "counts": {
+            "cycles": 78045,
+            "run_low_cycles": 749,
+            "exec_cycles": 1682,
+            "cfg_we": 544,
+            "sw_en": 302,
+            "out_set": 251,
+            "pc_back_steps": 0
+          },
+          "violations": 0,
+          "first": []
+        },
+        "paused": {
+          "test": "paused",
+          "counts": {
+            "cycles": 78177,
+            "run_low_cycles": 5858,
+            "exec_cycles": 1747,
+            "cfg_we": 594,
+            "sw_en": 332,
+            "out_set": 273,
+            "pc_back_steps": 41
+          },
+          "violations": 0,
+          "first": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "suite": "formal",
+  "meta": {
+    "date": "2026-12-22T18:36:32+05:30",
+    "commit": "89af96f",
+    "dirty": true,
+    "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
+    "cocotb": "2.1.0",
+    "python": "3.14.7",
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.42"
+  },
+  "runs": [],
+  "checks": [
+    {
+      "name": "sby bmc",
+      "status": "PASS",
+      "detail": "solver yices, summary: engine_0 (smtbmc yices) returned pass",
+      "seconds": 14.8
+    },
+    {
+      "name": "sby bmc_noasw",
+      "status": "PASS",
+      "detail": "solver yices, summary: engine_0 (smtbmc yices) returned pass",
+      "seconds": 3.8
+    },
+    {
+      "name": "sby cover",
+      "status": "PASS",
+      "detail": "solver yices, 6 of 6 cover points reached",
+      "seconds": 0.8
+    },
+    {
+      "name": "sby prove_noasw",
+      "status": "PASS",
+      "detail": "solver yices, summary: engine_0 (smtbmc yices) returned pass for basecase; summary: engine_0 (smtbmc yices) returned pass for induction",
+      "seconds": 3.7
+    }
+  ]
+}

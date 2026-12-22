@@ -97,7 +97,7 @@ def alu_ref(op: AluOp, a: int, b: int) -> int:
         case AluOp.AND: return a & b
         case AluOp.OR:  return a | b
         case AluOp.XOR: return a ^ b
-        case AluOp.SRA: return a >> (b & 15)
+        case AluOp.SRA: return a >> (b & (P.data_w - 1))
         case AluOp.MIN: return min(a, b)
         case AluOp.MAX: return max(a, b)
 
@@ -152,7 +152,7 @@ async def test_connectivity(dut):
     value that arrives says which PE was read. An edge side must read 0."""
     await calibrate(dut)
     rows, cols = P.rows, P.cols
-    const_of = lambda j: 11 + 20 * j
+    const_of = lambda j: 11 + 20 * j if j < 6 else -(5 + 12 * (j - 6))      # distinct and non-zero for up to 16 PEs (11, 31, 51, 71 on a 2x2)
     for i in range(P.n_pe):
         for sel, (dr, dc) in DIRS.items():
             r, c = divmod(i, cols)

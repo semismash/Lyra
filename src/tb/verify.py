@@ -12,8 +12,21 @@
     python src/tb/verify.py report                    compile results/verification/*.json into docs/verification_results.md
     python src/tb/verify.py all [--quick]             everything above, in that order, then the report
 
+Extended checks (run them with `extra`, or one by one; each writes its own JSON and `extra` also writes extra_summary.md):
+    python src/tb/verify.py unit                      the reference model's own unit tests (scripts/test_chip.py)
+    python src/tb/verify.py lint                      Verilator -Wall lint of the RTL (flops, FPGA and SRAM-model builds) + yosys latch check
+    python src/tb/verify.py boundary                  full memory, pc wrap, over-long load, truncated instructions, reload alignment, run-pin pause
+    python src/tb/verify.py alusweep                  every int8 operand pair on every ALU/MAC op (ops --full) + ALU on 16-bit operands
+    python src/tb/verify.py monitors                  invariant monitors on the CU and memory during random and paused runs
+    python src/tb/verify.py randinit                  random initial register values, three seeds
+    python src/tb/verify.py macro                     the SRAM macro's functional model instead of the flop memory
+    python src/tb/verify.py variants                  other builds: N_SLOTS 1 and 4, 1x2 .. 4x1 arrays, 32-bit data (patched copies of the RTL)
+    python src/tb/verify.py formal                    SymbiYosys on the CU (needs sby, yosys and a solver; skipped if missing)
+    python src/tb/verify.py extra [--quick]           all of the above, cheap ones first, then a summary (--quick: smaller sets)
+
 Options: --grid 1111 (repeatable, default: 1111 0000 0110 1010), --seeds 101,202,.. --n 2000 (random), --full (ops: every
-constant), --only "text" (mutation: names containing text), --out DIR (raw results), --report FILE.
+constant), --only "text" (mutation: names containing text), --out DIR (raw results), --report FILE,
+--variants r1c3,n4 (variants: only these), --formal-timeout SECONDS (per sby task, default 1800).
 Raw results (JSON, one file per suite) go to results/verification/, so a suite can be re-run alone and the report rebuilt.
 """
 import argparse
@@ -28,6 +41,7 @@ import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -70,20 +84,25 @@ def meta() -> dict:
 BUILT: dict = {}
 
 
-def build(grid: str, tag: str = "", coverage: bool = False):
-    """Build lyra_top for one PE layout (cached). Returns (runner, build_dir): the runner object must be reused for the
-    tests, because the build state lives on it."""
+def build(grid: str, tag: str = "", coverage: bool = False, rtl: Path | None = None, defines: dict | None = None,
+          bargs: list | None = None, extra_sources: list | None = None, flops: bool = True):
+    """Build lyra_top for one PE layout (cached by layout, tag and coverage). Returns (runner, build_dir): the runner object must
+    be reused for the tests, because the build state lives on it. The extra arguments are for the extended checks: another RTL
+    folder (a patched copy), more defines, more Verilator arguments, more source files (the SRAM model), and flops=False to
+    use the SRAM macro instead of the flop memory. `tag` must be different for every different build."""
     from cocotb_tools.runner import get_runner
     key = (grid, tag, coverage)
     d = HERE / f"sim_build_{grid}{tag}"
     if key not in BUILT:
+        base = rtl or RTL
+        defs = {**({"LYRA_MEM_FLOPS": 1} if flops else {}), **(defines or {})}
         runner = get_runner("verilator")
         runner.build(
-            sources=[RTL / "lyra.sv", *sorted((RTL / "core").glob("*.sv")), RTL / "top.sv"],
+            sources=[base / "lyra.sv", *sorted((base / "core").glob("*.sv")), base / "top.sv", *(extra_sources or [])],
             hdl_toplevel=TOP,
-            defines={"LYRA_MEM_FLOPS": 1},
+            defines=defs,
             parameters={"GRID_MAC": int(grid, 2)},
-            build_args=["-Wno-fatal", "-Wno-TIMESCALEMOD"] + (["--coverage"] if coverage else []),
+            build_args=["-Wno-fatal", "-Wno-TIMESCALEMOD"] + (["--coverage"] if coverage else []) + list(bargs or []),
             timescale=("1ns", "1ps"), build_dir=d, always=True)
         BUILT[key] = (runner, d)
     return BUILT[key]
@@ -103,20 +122,20 @@ def parse_results(xml: Path) -> list[dict]:
 
 
 def run_module(grid: str, module: str, env: dict | None = None, testcase: str | None = None, tag: str = "",
-               coverage: bool = False, label: str = "") -> dict:
+               coverage: bool = False, label: str = "", bld: dict | None = None, plusargs: list | None = None) -> dict:
     """Build (once per layout) and run one cocotb test module. Never raises: a failure to build or run is a record too."""
     rec = {"module": module, "grid": grid, "label": label, "env": {k: str(v) for k, v in (env or {}).items()},
            "tests": [], "error": None}
     t0 = time.time()
     try:
-        runner, d = build(grid, tag, coverage)
+        runner, d = build(grid, tag, coverage, **(bld or {}))
         suffix = re.sub(r"[^A-Za-z0-9]+", "_", label)
         test_dir = d / f"run_{module}{'_' + testcase if testcase else ''}{suffix}"
         shutil.rmtree(test_dir, ignore_errors=True)
         test_dir.mkdir(parents=True)
         e = {"PYTHONPATH": os.pathsep.join([str(HERE), str(SCRIPTS), os.environ.get("PYTHONPATH", "")]),
              "LYRA_GRID_MAC": grid, **rec["env"]}
-        xml = runner.test(hdl_toplevel=TOP, test_module=module, testcase=testcase, extra_env=e,
+        xml = runner.test(hdl_toplevel=TOP, test_module=module, testcase=testcase, extra_env=e, plusargs=plusargs or [],
                           build_dir=d, test_dir=test_dir)
         rec["tests"] = parse_results(Path(xml))
         rec["test_dir"] = str(test_dir)
@@ -344,6 +363,390 @@ def suite_funcov(a) -> dict:
     return table
 
 
+# ================================================================ extended checks
+EXTRA_ORDER = ["unit", "lint", "boundary", "alusweep", "monitors", "randinit", "macro", "variants", "formal"]
+EXTRA_WHAT = {
+    "unit": "the reference model's own unit tests (scripts/test_chip.py)",
+    "lint": "Verilator -Wall lint of three RTL builds, yosys latch / loop check",
+    "boundary": "full memory, pc wrap, over-long load, truncated instruction, back-to-back waits, reload alignment; run-pin pause",
+    "alusweep": "every int8 operand pair on every ALU and MAC op; ALU ops on 16-bit operands",
+    "monitors": "CU / memory invariants checked every clock during random and paused runs",
+    "randinit": "random initial register values (3 seeds), RTL vs model",
+    "macro": "the SRAM macro's functional model in place of the flop memory",
+    "variants": "other builds: N_SLOTS 1 and 4, arrays 1x1 .. 4x1, 32-bit data",
+    "formal": "SymbiYosys on the CU (bounded proofs and cover)",
+}
+
+
+def mixed_layout(n: int) -> str:
+    return ("10" * n)[:n]
+
+
+def suite_unit(a) -> list:
+    """The reference model's unittest suite (scripts/test_chip.py)."""
+    t0 = time.time()
+    p = subprocess.run([sys.executable, "-m", "unittest", "test_chip"], cwd=SCRIPTS, capture_output=True, text=True)
+    text = p.stdout + p.stderr
+    m = re.search(r"Ran (\d+) tests?", text)
+    ran = int(m[1]) if m else 0
+    status = "PASS" if p.returncode == 0 and ran else "FAIL"
+    chk = {"name": "test_chip.py", "status": status, "detail": f"{ran} tests" if status == "PASS" else text.strip()[-400:],
+           "seconds": round(time.time() - t0, 1)}
+    print(f"  [{status}] test_chip.py: {chk['detail'][:100]} ({chk['seconds']} s)")
+    save(a.out, "unit", [], {"checks": [chk]})
+    return [chk]
+
+
+LINT_ATTENTION = {"LATCH", "MULTIDRIVEN", "UNOPTFLAT", "COMBDLY", "CASEOVERLAP", "CASEINCOMPLETE", "SELRANGE", "WIDTHEXPAND"}
+
+
+def verilator_lint(name: str, defines: list, extra: list = (), flags: list = ()) -> dict:
+    files = [RTL / "lyra.sv", *sorted((RTL / "core").glob("*.sv")), RTL / "top.sv", *extra]
+    cmd = ["verilator", "--lint-only", "-Wall", "-Wno-DECLFILENAME", "-Wno-EOFNEWLINE", "--top-module", TOP, *flags,
+           *[f"-D{d}" for d in defines], *map(str, files)]
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    except Exception as ex:
+        return {"name": f"verilator lint, {name}", "status": "ERROR", "detail": str(ex)[:200], "seconds": 0}
+    text = p.stdout + p.stderr
+    warns = Counter(re.findall(r"%Warning-(\w+)", text))
+    errs = re.findall(r"%Error[^\n]*", text)
+    attention = {k: v for k, v in warns.items() if k in LINT_ATTENTION}
+    status = "FAIL" if errs and any("Exiting due to" not in e for e in errs) else ("ATTENTION" if attention else "PASS")
+    detail = f"{sum(warns.values())} warnings" + (f" ({', '.join(f'{k} {v}' for k, v in sorted(warns.items()))})" if warns else "")
+    if attention:
+        detail += f"; look at: {', '.join(attention)}"
+    if status == "FAIL":
+        detail = "; ".join(e for e in errs if "Exiting due to" not in e)[:300]
+    return {"name": f"verilator lint, {name}", "status": status, "detail": detail, "warnings": dict(warns),
+            "seconds": round(time.time() - t0, 1), "log": text[-3000:]}
+
+
+def yosys_check() -> dict:
+    y = shutil.which("yosys")
+    name = "yosys: no latches, no combinational loops"
+    if not y:
+        return {"name": name, "status": "SKIPPED", "detail": "yosys not found (install it, e.g. from the OSS CAD Suite)", "seconds": 0}
+    files = " ".join(map(str, [RTL / "lyra.sv", *sorted((RTL / "core").glob("*.sv")), RTL / "top.sv"]))
+    body = ("hierarchy -check -top lyra_top; proc; opt_clean; "
+            "select -assert-none t:$dlatch t:$adlatch t:$dlatchsr t:$sr; check -assert; stat")
+    attempts = [("slang frontend", f"read_slang -j 1 --top lyra_top -D LYRA_MEM_FLOPS {files}; {body}", [y, "-q"]),
+                ("slang plugin", f"read_slang -j 1 --top lyra_top -D LYRA_MEM_FLOPS {files}; {body}", [y, "-q", "-m", "slang"]),
+                ("read_verilog -sv", f"read_verilog -sv -D LYRA_MEM_FLOPS {files}; {body}", [y, "-q"])]
+    notes = []
+    t0 = time.time()
+    for label, script, base in attempts:
+        try:
+            p = subprocess.run([*base, "-p", script], capture_output=True, text=True, timeout=600)
+        except Exception as ex:
+            notes.append(f"{label}: {str(ex)[:120]}")
+            continue
+        if p.returncode == 0:
+            return {"name": name, "status": "PASS", "detail": f"read with {label}", "seconds": round(time.time() - t0, 1)}
+        notes.append(f"{label}: {(p.stdout + p.stderr).strip().splitlines()[-1][:200] if (p.stdout + p.stderr).strip() else 'failed'}")
+    return {"name": name, "status": "FAIL", "detail": " | ".join(notes), "seconds": round(time.time() - t0, 1)}
+
+
+def suite_lint(a) -> list:
+    macro = [RTL / "macro" / "RM_IHPSG13_1P_core_behavioral_bm_bist.v", RTL / "macro" / "RM_IHPSG13_1P_256x8_c3_bm_bist.v"]
+    checks = [verilator_lint("flop memory", ["LYRA_MEM_FLOPS"]),
+              verilator_lint("FPGA build (32-bit data)", ["LYRA_FPGA"]),
+              verilator_lint("SRAM macro model", ["FUNCTIONAL"], macro, ["--no-timing", "-Wno-fatal"]),
+              yosys_check()]
+    for c in checks:
+        print(f"  [{c['status']}] {c['name']}: {c['detail'][:140]}")
+    save(a.out, "lint", [], {"checks": checks})
+    return checks
+
+
+def suite_boundary(a) -> list:
+    runs = []
+    for g in a.grid:
+        runs.append(run_module(g, "test_boundary", {"LYRA_PAUSE_N": 12 if a.quick else 40}))
+    save(a.out, "boundary", runs)
+    return runs
+
+
+def suite_alusweep(a) -> list:
+    runs = []
+    if not a.quick:
+        for g in ("0000", "1111"):
+            runs.append(run_module(g, "test_ops", {"LYRA_OPS_FULL": 1}, label="(full: every constant)"))
+    for g in ("0000", "0110"):
+        runs.append(run_module(g, "test_wide", {"LYRA_WIDE_SET": "quick" if a.quick else "full"}))
+    save(a.out, "alusweep", runs)
+    return runs
+
+
+def suite_monitors(a) -> list:
+    runs = []
+    a.out.mkdir(parents=True, exist_ok=True)
+    for g in ("1111", "0110"):
+        rep = a.out / f"monitors_{g}_detail.json"
+        rec = run_module(g, "test_monitors", {"LYRA_N": a.n or (40 if a.quick else 150), "LYRA_MON_REPORT": rep},
+                         tag="_mon", bld={"bargs": ["--public-flat-rw"]})
+        rec["detail"] = {}
+        for part in ("random", "paused"):
+            f = Path(f"{rep}.{part}.json")
+            if f.exists():
+                rec["detail"][part] = json.loads(f.read_text())
+                f.unlink()
+        runs.append(rec)
+    save(a.out, "monitors", runs)
+    return runs
+
+
+def suite_randinit(a) -> list:
+    runs = []
+    for g in ("1111", "0110"):
+        for s in (1, 2, 3):
+            runs.append(run_module(g, "test_lyra", {"LYRA_RANDINIT": 1, "LYRA_N": a.n or (30 if a.quick else 100), "LYRA_SEED": 1000 + s},
+                                   tag="_rand", bld={"bargs": ["--x-initial", "unique", "--x-assign", "unique"]},
+                                   plusargs=["+verilator+rand+reset+2", f"+verilator+seed+{s}"], label=f"random init {s}"))
+    save(a.out, "randinit", runs)
+    return runs
+
+
+def suite_macro(a) -> list:
+    """The vendor's functional SRAM model instead of the flop memory. The model has `#0` and delays, so it needs --timing; some
+    compilers also need -fcoroutines for that, others reject the flag, so both are tried."""
+    macro = [RTL / "macro" / "RM_IHPSG13_1P_core_behavioral_bm_bist.v", RTL / "macro" / "RM_IHPSG13_1P_256x8_c3_bm_bist.v"]
+    runs = []
+    for tag, bargs in (("_macro", ["--timing", "-CFLAGS", "-fcoroutines"]), ("_macro2", ["--timing"])):
+        bld = {"flops": False, "defines": {"FUNCTIONAL": 1}, "extra_sources": macro, "bargs": bargs}
+        first = run_module("1111", "test_lyra", {"LYRA_N": a.n or (30 if a.quick else 100)}, tag=tag, bld=bld, label="(SRAM model)")
+        if first["error"] and "Command failed" in first["error"] and tag == "_macro":
+            continue                                    # the build failed: try the next flag set
+        runs = [first, run_module("1111", "test_kernels", {}, tag=tag, bld=bld, label="(SRAM model)")]
+        break
+    else:
+        runs = [first]
+    save(a.out, "macro", runs)
+    return runs
+
+
+# (name, rows, cols, n_slots, data_w): builds that the main suites never make
+VARIANTS = [
+    ("n1", 2, 2, 1, 16), ("n4", 2, 2, 4, 16), ("w32", 2, 2, 2, 32),
+    ("r1c4", 1, 4, 2, 16), ("r4c1", 4, 1, 2, 16), ("r1c3", 1, 3, 2, 16), ("r3c1", 3, 1, 2, 16),
+    ("r1c2", 1, 2, 2, 16), ("r2c1", 2, 1, 2, 16), ("r1c1", 1, 1, 2, 16),
+    ("n4_r1c3", 1, 3, 4, 16), ("n4_r1c2", 1, 2, 4, 16),
+]
+
+
+def patched_rtl(dst: Path, rows: int, cols: int, n_slots: int) -> Path:
+    """A copy of src/rtl with ROWS, COLS and N_SLOTS changed in lyra.sv. The original files are not touched."""
+    shutil.copytree(RTL, dst)
+    f = dst / "lyra.sv"
+    text = f.read_text()
+    for name, val in (("ROWS", rows), ("COLS", cols), ("N_SLOTS", n_slots)):
+        text, n = re.subn(rf"(parameter int {name}\s*=\s*)\d+;", lambda m, v=val: f"{m.group(1)}{v};", text)
+        if n != 1:
+            raise RuntimeError(f"lyra.sv: `parameter int {name}` found {n}x, expected once")
+    f.write_text(text)
+    return dst
+
+
+def suite_variants(a) -> list:
+    """Each variant is built from a patched copy of the RTL (ROWS / COLS / N_SLOTS; 32-bit data through -DLYRA_FPGA) and runs
+    the directed and random tests, the ops tests and the kernel replay (which skips itself where no vector fits)."""
+    only = set(a.variants.split(",")) if a.variants else None
+    runs = []
+    tmp = Path(tempfile.mkdtemp(prefix="lyra_var_"))
+    try:
+        for name, rows, cols, ns, dw in VARIANTS:
+            if only and name not in only:
+                continue
+            n = rows * cols
+            layouts = list(dict.fromkeys(["1" * n, mixed_layout(n)] if a.quick else ["1" * n, "0" * n, mixed_layout(n)]))
+            try:
+                rtl = patched_rtl(tmp / name, rows, cols, ns)
+            except Exception as ex:
+                runs.append({"module": "patch", "grid": "-", "label": name, "tests": [], "error": str(ex), "seconds": 0,
+                             "passed": 0, "failed": 1, "skipped": 0, "env": {}})
+                show(runs[-1])
+                continue
+            env = {"LYRA_ROWS": rows, "LYRA_COLS": cols, "LYRA_NSLOTS": ns, "LYRA_DATAW": dw}
+            bld = {"rtl": rtl, "defines": {"LYRA_FPGA": 1} if dw == 32 else {}}
+            for g in layouts:
+                tag = f"_var_{name}"
+                runs.append(run_module(g, "test_lyra", {**env, "LYRA_N": a.n or (25 if a.quick else 60)}, tag=tag, bld=bld,
+                                       label=f"{name} {rows}x{cols} N={ns} {dw}-bit"))
+                if not a.quick and g == mixed_layout(n):          # the heavier modules once per variant, on the mixed layout
+                    runs.append(run_module(g, "test_ops", env, tag=tag, bld=bld, label=f"{name}"))
+                    if (rows, cols) == (2, 2) and ns == 2 and dw == 16:      # the kernel vectors exist for the shipped build only
+                        runs.append(run_module(g, "test_kernels", env, tag=tag, bld=bld, label=f"{name}"))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    save(a.out, "variants", runs)
+    return runs
+
+
+def run_group(cmd: list, cwd: Path, timeout: int) -> str:
+    """Run a command in its own process group and kill the whole group on a timeout (sby starts a solver as a grandchild)."""
+    import signal
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    try:
+        out, _ = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        p.send_signal(signal.SIGINT)                    # sby stops its own solver processes when interrupted
+        try:
+            p.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            pass
+        try:
+            os.killpg(p.pid, signal.SIGKILL)            # whatever is left in the group
+        except ProcessLookupError:
+            pass
+        p.communicate()
+        raise
+    return out
+
+
+def pick_solver() -> str | None:
+    for exe, name in (("yices-smt2", "yices"), ("boolector", "boolector"), ("z3", "z3")):
+        if shutil.which(exe):
+            return name
+    return None
+
+
+def has_slang() -> bool:
+    try:
+        p = subprocess.run(["yosys", "-p", "help read_slang"], capture_output=True, text=True, timeout=120)
+        return "read_slang" in p.stdout and "No such command" not in p.stdout + p.stderr
+    except Exception:
+        return False
+
+
+def suite_formal(a) -> list:
+    """SymbiYosys on formal/cu_formal.sv. Needs sby, yosys with the slang frontend (the plain frontend cannot read lyra.sv) and one
+    SMT solver; the first of yices, boolector, z3 that is installed is used. The solver line of cu.sby is replaced in a temporary
+    copy, the original file is not changed and the work folders go to a temporary directory."""
+    tasks = ["bmc", "bmc_noasw", "cover", "prove_noasw"]
+    sby, solver = shutil.which("sby"), pick_solver()
+    missing = [n for n, ok in (("sby (SymbiYosys)", sby), ("an SMT solver (yices, boolector or z3)", solver),
+                               ("yosys with the slang frontend", shutil.which("yosys") and has_slang())) if not ok]
+    checks = []
+    if missing:
+        checks = [{"name": f"sby {t}", "status": "SKIPPED", "detail": "missing: " + ", ".join(missing) +
+                   " (the OSS CAD Suite has all of them)", "seconds": 0} for t in tasks]
+    else:
+        fdir = REPO / "formal"
+        work = Path(tempfile.mkdtemp(prefix="lyra_sby_"))
+        tmp_sby = fdir / "_cu_auto.sby"
+        text = (fdir / "cu.sby").read_text()
+        tmp_sby.write_text(re.sub(r"(?m)^smtbmc\s*$", f"smtbmc {solver}", text))
+        try:
+            for t in tasks:
+                t0 = time.time()
+                try:
+                    log = run_group([sby, "-f", "-d", str(work / t), tmp_sby.name, t], fdir, a.formal_timeout)
+                    m = re.search(r"DONE \((PASS|FAIL|UNKNOWN|ERROR)", log)
+                    status = m[1] if m else "ERROR"
+                    detail = f"solver {solver}, " + "; ".join(l.split("] ", 1)[-1][:160] for l in log.splitlines()
+                                                              if re.search(r"Assert failed|reached cover|unreached|ERROR|summary: engine_0 \(", l))[:600]
+                    if t == "cover":
+                        n_reached = len(set(re.findall(r"(?i)reached cover statement[^\n]*?(_witness_\.check_\d+)", log)))
+                        if status == "PASS" and n_reached < 6:
+                            status = "FAIL"
+                        detail = f"solver {solver}, {n_reached} of 6 cover points reached"
+                except subprocess.TimeoutExpired:
+                    status, detail = "TIMEOUT", f"no result after {a.formal_timeout} s (raise --formal-timeout)"
+                except Exception as ex:
+                    status, detail = "ERROR", str(ex)[:200]
+                checks.append({"name": f"sby {t}", "status": status, "detail": detail, "seconds": round(time.time() - t0, 1)})
+                print(f"  [{status}] sby {t}: {detail[:140]} ({checks[-1]['seconds']} s)", flush=True)
+        finally:
+            tmp_sby.unlink(missing_ok=True)
+            shutil.rmtree(work, ignore_errors=True)
+    if missing:
+        for c in checks:
+            print(f"  [{c['status']}] {c['name']}: {c['detail'][:140]}")
+    save(a.out, "formal", [], {"checks": checks})
+    return checks
+
+
+def extra_rows(R: dict) -> list:
+    """(suite, what, result text, ok) for every extended suite that has results."""
+    rows = []
+    for s in EXTRA_ORDER:
+        if s not in R:
+            continue
+        r = R[s]
+        if "checks" in r:
+            c = Counter(x["status"] for x in r["checks"])
+            text = ", ".join(f"{k} {v}" for k, v in sorted(c.items()))
+            if s == "unit":
+                text += f" ({r['checks'][0]['detail']})"
+            ok = set(c) <= {"PASS"}
+        else:
+            p, f, k = tally(r["runs"])
+            text = f"{p} passed, {f} failed" + (f", {k} skipped" if k else "")
+            ok = f == 0
+        rows.append((s, EXTRA_WHAT[s], text, ok))
+    return rows
+
+
+def write_extra_summary(out: Path, timings: dict) -> str:
+    R = load_results(out)
+    L = ["# Extended verification summary\n"]
+    m = meta()
+    L.append(f"Commit `{m['commit']}`{' (uncommitted changes in src/)' if m['dirty'] else ''}, {m['date']}, Verilator `{m['verilator']}`.\n")
+    L.append("| Check | What | Result | Time (min) | |")
+    L.append("|---|---|---|---|---|")
+    for s, what, text, ok in extra_rows(R):
+        L.append(f"| {s} | {what} | {text} | {timings.get(s, 0) / 60:.1f} | {'ok' if ok else '**LOOK**'} |")
+    for s in EXTRA_ORDER:
+        if s not in R:
+            continue
+        r = R[s]
+        problems = []
+        if "checks" in r:
+            problems = [f"- {x['name']}: {x['status']}: {x['detail'][:300]}" for x in r["checks"] if x["status"] not in ("PASS",)]
+        else:
+            for run in r["runs"]:
+                if run["error"]:
+                    problems.append(f"- {run['label'] or run['module']} layout {run['grid']}: ERROR {run['error'][:200]}")
+                for t in run["tests"]:
+                    if t["status"] == "fail":
+                        problems.append(f"- {run['label'] or run['module']} layout {run['grid']}, `{t['name']}`: "
+                                        f"{(t['detail'].splitlines() or [''])[0][:240]}")
+        if problems:
+            L.append(f"\n## {s}: not clean\n")
+            L += problems[:40]
+    mon = R.get("monitors")
+    if mon:
+        L.append("\n## Monitor counts\n")
+        L.append("| Layout | Run | Clocks watched | Instructions executed | Clocks with run low | Violations |")
+        L.append("|---|---|---|---|---|---|")
+        for run in mon["runs"]:
+            for part, d in run.get("detail", {}).items():
+                c = d["counts"]
+                L.append(f"| {run['grid']} | {part} | {c.get('cycles', 0)} | {c.get('exec_cycles', 0)} | {c.get('run_low_cycles', 0)} | {d['violations']} |")
+    text = "\n".join(L) + "\n"
+    (out / "extra_summary.md").write_text(text)
+    return text
+
+
+def suite_extra(a) -> list:
+    timings, failed = {}, []
+    for s in EXTRA_ORDER:
+        print(f"\n=== extra: {s} ===", flush=True)
+        t0 = time.time()
+        try:
+            SUITES[s](a)
+        except Exception as ex:                         # a crash in one check must not stop the others
+            print(f"  [ERROR] {s} crashed: {type(ex).__name__}: {ex}", flush=True)
+            save(a.out, s, [], {"checks": [{"name": s, "status": "ERROR", "detail": f"{type(ex).__name__}: {str(ex)[:300]}", "seconds": 0}]})
+        timings[s] = time.time() - t0
+        print(f"  ({timings[s] / 60:.1f} min)", flush=True)
+    text = write_extra_summary(a.out, timings)
+    print("\n" + text)
+    print(f"summary written to {a.out / 'extra_summary.md'}")
+    return failed
+
+
 # ================================================================ report
 def load_results(out: Path) -> dict:
     return {f.stem: json.loads(f.read_text()) for f in sorted(out.glob("*.json")) if not f.stem.endswith("_detail")}
@@ -452,15 +855,32 @@ def write_report(out: Path, report: Path) -> None:
         for k, v in R["funcov"]["table"].items():
             w(f"| {k} | {v['distinct']} | {v['total']} | {', '.join(v['never_exercised']) or '-'} |")
         w("")
+    rows = extra_rows(R)
+    if rows:
+        w("## Extended checks\n")
+        w("| Check | What | Result |")
+        w("|---|---|---|")
+        for s_, what, text, ok in rows:
+            w(f"| {s_} | {what} | {text}{'' if ok else ' (look at it)'} |")
+        w("\nDetails of anything that is not clean are in `extra_summary.md` and the raw JSON files.\n")
+    have = lambda k: k in R
     w("## What this does not cover\n")
     w("Fixed notes, edit as the list shrinks:\n")
     w("- The reference model (`chip.py`) and the RTL were written by the same person. The `ops` and `kernels` suites compare with "
       "independent arithmetic to reduce that risk, but only through the 8-bit `uo_out` window.")
-    w("- Only `N_SLOTS=2` is built. Other slot counts are not verified.")
-    w("- The program memory is the flop-array model. The SRAM macro and its read latency are not simulated.")
-    w("- No gate-level or post-layout simulation, no formal proof, no timing-aware simulation.")
-    w("- The FPGA `DATA_W=32` build is not verified here.")
-    w("- Behaviour after unusual pin sequences beyond those in the directed and random tests is not covered.")
+    if have("variants"):
+        w("- Other builds (`variants`) run the directed and random tests and the ops tests, not the kernel vectors, which exist only for 2x2. "
+          "`SAMPLE_EDGE` is not testable with the 4-PE ISA.")
+    else:
+        w("- Only `N_SLOTS=2`, 2x2, 16-bit data is built. Other shapes, slot counts and the FPGA `DATA_W=32` build are not verified here.")
+    if have("macro"):
+        w("- The SRAM macro is simulated through its behavioural model only (read latency per that model, no timing).")
+    else:
+        w("- The program memory is the flop-array model. The SRAM macro and its read latency are not simulated.")
+    w("- No gate-level or post-layout simulation, no timing-aware simulation." + ("" if have("formal") else " No formal proof."))
+    if have("formal"):
+        w("- Formal checks cover only the control unit, with bounded depth except where the result says it was proved by induction.")
+    w("- Behaviour after unusual pin sequences beyond those in the directed, random and boundary tests is not covered.")
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("\n".join(L) + "\n")
     print(f"report written to {report}")
@@ -479,20 +899,25 @@ def check_env() -> None:
 
 
 SUITES = {"regress": suite_regress, "ops": suite_ops, "kernels": suite_kernels, "random": suite_random,
-          "mutation": suite_mutation, "coverage": suite_coverage, "funcov": suite_funcov}
-ORDER = ["regress", "ops", "kernels", "funcov", "coverage", "random", "mutation"]
+          "mutation": suite_mutation, "coverage": suite_coverage, "funcov": suite_funcov,
+          "unit": suite_unit, "lint": suite_lint, "boundary": suite_boundary, "alusweep": suite_alusweep,
+          "monitors": suite_monitors, "randinit": suite_randinit, "macro": suite_macro, "variants": suite_variants,
+          "formal": suite_formal, "extra": suite_extra}
+ORDER = ["unit", "regress", "ops", "kernels", "funcov", "coverage", "random", "mutation"]
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("suites", nargs="+", help="env | regress | ops | kernels | random | mutation | coverage | funcov | report | all")
+    ap.add_argument("suites", nargs="+", help="env | regress | ops | kernels | random | mutation | coverage | funcov | report | all | unit | lint | boundary | alusweep | monitors | randinit | macro | variants | formal | extra")
     ap.add_argument("--grid", action="append", help="PE layout, PE 3 first, 1 = MAC (repeatable)")
     ap.add_argument("--seeds", default=DEFAULT_SEEDS)
     ap.add_argument("--seed", type=int, help="seed for the random test inside `regress`")
     ap.add_argument("--n", type=int, help="random scenarios per run")
     ap.add_argument("--full", action="store_true", help="ops: every constant (much longer)")
     ap.add_argument("--only", help="mutation: only mutants whose name contains this text")
-    ap.add_argument("--quick", action="store_true", help="all: skip random and mutation")
+    ap.add_argument("--quick", action="store_true", help="all: skip random and mutation; extra: smaller sets")
+    ap.add_argument("--variants", help="variants: comma-separated names to run (default all), e.g. n4,r1c3")
+    ap.add_argument("--formal-timeout", type=int, default=1800, help="formal: seconds per sby task")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     a = ap.parse_args()
@@ -514,7 +939,10 @@ def main() -> int:
             write_report(a.out, a.report)
         elif s in SUITES:
             res = SUITES[s](a)
-            if s in ("regress", "ops", "kernels", "random") and any(r["failed"] for r in res):
+            if s in ("regress", "ops", "kernels", "random", "boundary", "alusweep", "monitors", "randinit", "macro", "variants") \
+                    and any(r["failed"] for r in res):
+                rc = 1
+            if s in ("unit", "lint", "formal") and any(c["status"] in ("FAIL", "ERROR", "TIMEOUT") for c in res):
                 rc = 1
             if s == "mutation" and any(r["result"] in ("SURVIVED", "ERROR", "SKIPPED") for r in res):
                 print("  note: SURVIVED / ERROR / SKIPPED mutants need a look, see the table")

@@ -64,7 +64,12 @@ async def replay(dut, v: dict):
 @cocotb.test()
 async def test_vectors(dut):
     """Replay every vector that matches this build. All must match at one common lag."""
-    files = sorted(f for f in VECDIR.glob("*.json") if grid_of(json.loads(f.read_text())) == GM)
+    if P.data_w != 16:
+        dut._log.info(f"data width {P.data_w}: the vectors are 16-bit results, skipped")
+        return
+    files = sorted(f for f in VECDIR.glob("*.json")
+                   if grid_of(json.loads(f.read_text())) == GM
+                   and (json.loads(f.read_text())["params"]["rows"], json.loads(f.read_text())["params"]["cols"]) == (P.rows, P.cols))
     if not files:
         dut._log.info(f"no vectors for layout {GM}: skipped")
         return
