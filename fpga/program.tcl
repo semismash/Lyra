@@ -1,0 +1,10 @@
+# vivado -mode batch -source fpga/program.tcl -tclargs fpga/out/lyra_1111_w16_50.bit
+open_hw_manager
+connect_hw_server
+open_hw_target
+set dev [lindex [get_hw_devices xc7a100t_0] 0]
+current_hw_device $dev
+set_property PROGRAM.FILE [lindex $argv 0] $dev
+program_hw_devices $dev
+puts "programmed"
+close_hw_manager

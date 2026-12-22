@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-22T13:25:57",
+  "grid": "1111",
+  "pass": true,
+  "common_lag": [
+    1
+  ],
+  "vectors": [
+    {
+      "vector": "acc_sat_neg",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "acc_sat_neg_edge",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "acc_sat_pos",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "acc_sat_pos_edge",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "fir4",
+      "cycles": 25,
+      "cycles_expected": 25,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "fir4_edge",
+      "cycles": 25,
+      "cycles_expected": 25,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "mul_c-128_s0",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "mul_c-128_s0_edge",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "mul_c-128_s7",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "mul_c-128_s7_edge",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "weighted_sum",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    },
+    {
+      "vector": "weighted_sum_edge",
+      "cycles": 13,
+      "cycles_expected": 13,
+      "cycles_ok": true,
+      "lags_that_fit": [
+        1
+      ],
+      "flag": true,
+      "flag_model": true,
+      "flag_ok": true,
+      "timeout": false
+    }
+  ]
+}

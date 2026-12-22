@@ -1,0 +1,809 @@
+{
+  "date": "2026-12-22T13:24:44",
+  "grid": "1111",
+  "seed": 1,
+  "n": 100,
+  "failures": 0,
+  "runs": [
+    {
+      "i": 0,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 1,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 2,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 3,
+      "cycles": 58,
+      "expected": 58,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 4,
+      "cycles": 41,
+      "expected": 41,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 5,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 6,
+      "cycles": 41,
+      "expected": 41,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 7,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 8,
+      "cycles": 48,
+      "expected": 48,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 9,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 10,
+      "cycles": 42,
+      "expected": 42,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 11,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 12,
+      "cycles": 75,
+      "expected": 75,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 13,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 14,
+      "cycles": 53,
+      "expected": 53,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 15,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 16,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 17,
+      "cycles": 53,
+      "expected": 53,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 18,
+      "cycles": 53,
+      "expected": 53,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 19,
+      "cycles": 42,
+      "expected": 42,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 20,
+      "cycles": 61,
+      "expected": 61,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 21,
+      "cycles": 67,
+      "expected": 67,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 22,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 23,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 24,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 25,
+      "cycles": 44,
+      "expected": 44,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 26,
+      "cycles": 53,
+      "expected": 53,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 27,
+      "cycles": 76,
+      "expected": 76,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 28,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 29,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 30,
+      "cycles": 42,
+      "expected": 42,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 31,
+      "cycles": 53,
+      "expected": 53,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 32,
+      "cycles": 41,
+      "expected": 41,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 33,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 34,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 35,
+      "cycles": 42,
+      "expected": 42,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 36,
+      "cycles": 57,
+      "expected": 57,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 37,
+      "cycles": 56,
+      "expected": 56,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 38,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 39,
+      "cycles": 61,
+      "expected": 61,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 40,
+      "cycles": 41,
+      "expected": 41,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 41,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 42,
+      "cycles": 52,
+      "expected": 52,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 43,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 44,
+      "cycles": 48,
+      "expected": 48,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 45,
+      "cycles": 61,
+      "expected": 61,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 46,
+      "cycles": 54,
+      "expected": 54,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 47,
+      "cycles": 53,
+      "expected": 53,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 48,
+      "cycles": 42,
+      "expected": 42,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 49,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 50,
+      "cycles": 61,
+      "expected": 61,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 51,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 52,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 53,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 54,
+      "cycles": 68,
+      "expected": 68,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 55,
+      "cycles": 42,
+      "expected": 42,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 56,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 57,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 58,
+      "cycles": 53,
+      "expected": 53,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 59,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 60,
+      "cycles": 48,
+      "expected": 48,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 61,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 62,
+      "cycles": 75,
+      "expected": 75,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 63,
+      "cycles": 42,
+      "expected": 42,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 64,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 65,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 66,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 67,
+      "cycles": 41,
+      "expected": 41,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 68,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 69,
+      "cycles": 42,
+      "expected": 42,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 70,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 71,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 72,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 73,
+      "cycles": 57,
+      "expected": 57,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 74,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 75,
+      "cycles": 64,
+      "expected": 64,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 76,
+      "cycles": 57,
+      "expected": 57,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 77,
+      "cycles": 41,
+      "expected": 41,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 78,
+      "cycles": 53,
+      "expected": 53,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 79,
+      "cycles": 64,
+      "expected": 64,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 80,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 81,
+      "cycles": 56,
+      "expected": 56,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 82,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 83,
+      "cycles": 54,
+      "expected": 54,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 84,
+      "cycles": 67,
+      "expected": 67,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 85,
+      "cycles": 48,
+      "expected": 48,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 86,
+      "cycles": 46,
+      "expected": 46,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 87,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 88,
+      "cycles": 56,
+      "expected": 56,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 89,
+      "cycles": 48,
+      "expected": 48,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 90,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 91,
+      "cycles": 56,
+      "expected": 56,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 92,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 93,
+      "cycles": 49,
+      "expected": 49,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 94,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 95,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 96,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 97,
+      "cycles": 45,
+      "expected": 45,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 98,
+      "cycles": 50,
+      "expected": 50,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    },
+    {
+      "i": 99,
+      "cycles": 76,
+      "expected": 76,
+      "outputs_ok": true,
+      "flag_ok": true,
+      "ok": true
+    }
+  ]
+}
