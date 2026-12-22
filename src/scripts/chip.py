@@ -20,6 +20,9 @@ from typing import Dict, Iterator, List, Tuple
 from isa import (
     AluConfig, AluOp, ArrayLoc, ArrayType, End, Instruction, LdCtx, MacConfig, Out, Params, PEConfig, Reserved, Sel,
     Switch, Wait, MEM_DEPTH, as_slots, decode_one, load_bits, validate_slots,
+# ---------------- [scaled] ----------------
+    Cluster,
+# ------------------------------------------
 )
 
 
@@ -253,6 +256,9 @@ class Fill:
     address 0 and a partial byte is dropped. The memory keeps its contents between loads."""
     def __init__(self, mem: bytearray):
         self.mem = mem
+# ---------------- [scaled] ----------------
+        self.depth = len(mem)                             # 2 ** MEM_AW
+# ------------------------------------------
         self.cfg_buf = 0
         self.bit_ctr = 0
         self.mem_ptr = 0
@@ -268,7 +274,7 @@ class Fill:
         pend_next = bool(cfg_en) and last_bit
         if cfg_en:
             if self.pend:
-                self.mem_ptr = (self.mem_ptr + 1) % MEM_DEPTH
+                self.mem_ptr = (self.mem_ptr + 1) % self.depth   # [scaled] was MEM_DEPTH
             self.bit_ctr = 0 if last_bit else self.bit_ctr + 1
             self.cfg_buf = (self.cfg_buf << 1 | cfg_in) & 0xFF
         else:
@@ -305,14 +311,24 @@ class ControlUnit:
 
     def _walk(self, mem: bytes, t: int) -> Iterator[Tuple[int, Instruction]]:
         pc, prev_wait, first = 0, 0, True
+# ---------------- [scaled] ----------------
+        depth = self.p.mem_depth
+        cluster: int | None = 0                                     # the CLUSTER register: reset to 0, None = a cluster that does not exist
+# ------------------------------------------
         while True:
-            at = lambda k, pc=pc: mem[(pc + k) % MEM_DEPTH]          # the program counter wraps at the memory end
-            inst, n = decode_one(at, self.p, self.grid_mac)
+# ---------------- [scaled] ----------------
+            at = lambda k, pc=pc: mem[(pc + k) % depth]              # the program counter wraps at the memory end
+            inst, n = decode_one(at, self.p, self.grid_mac, cluster)
+            if isinstance(inst, Cluster):
+                cluster = inst.n if inst.n < self.p.n_cl else None
+# ------------------------------------------
             t += n + prev_wait + (1 if first else 0)
             yield t, inst
             if isinstance(inst, (End, Reserved)):
                 return
-            prev_wait, first, pc = (inst.n if isinstance(inst, Wait) else 0), False, (pc + n) % MEM_DEPTH
+# ---------------- [scaled] ----------------
+            prev_wait, first, pc = (inst.n if isinstance(inst, Wait) else 0), False, (pc + n) % depth
+# ------------------------------------------
 
     def due(self, t: int) -> Instruction | None:
         """The instruction that executes in cycle t, if any."""
@@ -333,7 +349,7 @@ class Chip:
         self.grid_mac = list(grid_mac) if grid_mac is not None else [True] * p.n_pe   # the RTL default is all MAC
         if len(self.grid_mac) != p.n_pe:
             raise ValueError(f"grid_mac needs {p.n_pe} entries")
-        self.mem = bytearray(MEM_DEPTH)             # the program memory has no reset, it keeps its contents
+        self.mem = bytearray(p.mem_depth)           # the program memory has no reset, it keeps its contents   [scaled] was MEM_DEPTH
         self.reset()
 
     def reset(self) -> None:
@@ -399,7 +415,13 @@ class Chip:
             case Switch(vector):
                 self.array.switch(vector if self.p.n_slots > 1 else [0] * self.p.n_pe)
             case Out(pe):
-                self.out_sel = pe
+# ---------------- [scaled] ----------------
+                if pe >= 0:                             # -1: the cluster does not exist, out does nothing
+                    self.out_sel = pe
+            case Cluster(n):
+                if n >= self.p.n_cl:
+                    self.cu.flag = True                 # a cluster that does not exist
+# ------------------------------------------
             case End():
                 self.cu.done = True
             case Reserved():

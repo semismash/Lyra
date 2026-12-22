@@ -31,6 +31,13 @@ module cluster import lyra::*; #(
     output DataBus                  result_full     // full output (saturated to DATA WIDTH)
 );
 
+    // ---------------- [scaled] ----------------
+    // with more than one cluster the array has to tile into 2x2 clusters
+    if (MULTI_CL && ((R % CL_ROWS) != 0 || (C % CL_COLS) != 0)) begin : g_cluster_tiling
+        $error("cluster: with more than %0d PEs ROWS and COLS must both be even (R = %0d, C = %0d)", PES_PER_CL, R, C);
+    end
+    // ------------------------------------------
+
     localparam OutputBus OUT_MAX = OutputBus'({1'b0, {(OUT_W - 1){1'b1}}});
     localparam OutputBus OUT_MIN = OutputBus'({1'b1, {(OUT_W - 1){1'b0}}});
 
@@ -55,11 +62,17 @@ module cluster import lyra::*; #(
         else if (out_set) out_sel <= out_pe;
     end
 
-    // a write to a PE index that does not exist is ignored
+    // ---------------- [scaled] ----------------
+    // PE addresses are {cluster, pe in cluster} (pe_addr() in the package, the plain PE index with a single cluster). Every PE
+    // compares the incoming address with its own constant, so an address that does not exist matches nothing and is ignored.
+    // Index and output select are decoded with the same constants. The switch vector and the sel registers stay in flat order.
     always_comb begin
         active_slot_write = 1'b0;
-        if (cfg_we && int'(cfg_pe) < R * C) active_slot_write = (cfg_slot == sel[cfg_pe]);
+        for (int i = 0; i < R * C; i++) begin
+            if (cfg_we && int'(cfg_pe) == pe_addr(i / C, i % C)) active_slot_write = (cfg_slot == sel[i]);
+        end
     end
+    // ------------------------------------------
 
     genvar r, c;
     generate
@@ -85,7 +98,9 @@ module cluster import lyra::*; #(
                 assign pe_flat[IDX] = pe_out[r][c];
 
                 logic pe_we;
-                assign pe_we = cfg_we & (int'(cfg_pe) == IDX);
+                // ---------------- [scaled] ----------------
+                assign pe_we = cfg_we & (int'(cfg_pe) == pe_addr(r, c));
+                // ------------------------------------------
 
                 // generate PEs
                 if (PEType'(GRID_MAC[IDX]) == PE_ALU) begin : gen_alu
@@ -144,7 +159,11 @@ module cluster import lyra::*; #(
 
     always_comb begin
         result_full = '0;
-        if (int'(out_sel) < R * C) result_full = pe_flat[out_sel];
+        // ---------------- [scaled] ----------------
+        for (int i = 0; i < R * C; i++) begin
+            if (int'(out_sel) == pe_addr(i / C, i % C)) result_full = pe_flat[i];
+        end
+        // ------------------------------------------
 
         // Saturate DataBus (16/32-bit) down to OutputBus (8-bit)
         fits = (&result_full[DATA_W-1 : OUT_W-1]) | ~(|result_full[DATA_W-1 : OUT_W-1]);

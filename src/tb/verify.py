@@ -20,7 +20,7 @@ Extended checks (run them with `extra`, or one by one; each writes its own JSON 
     python src/tb/verify.py monitors                  invariant monitors on the CU and memory during random and paused runs
     python src/tb/verify.py randinit                  random initial register values, three seeds
     python src/tb/verify.py macro                     the SRAM macro's functional model instead of the flop memory
-    python src/tb/verify.py variants                  other builds: N_SLOTS 1 and 4, 1x2 .. 4x1 arrays, 32-bit data (patched copies of the RTL)
+    python src/tb/verify.py variants                  other builds: N_SLOTS 1 and 4, 1x2 .. 4x1 arrays, the scaled arrays (2x4, 4x2, 2x6, 4x4, N = 4, 512-byte memory), 32-bit data
     python src/tb/verify.py formal                    SymbiYosys on the CU (needs sby, yosys and a solver; skipped if missing)
     python src/tb/verify.py extra [--quick]           all of the above, cheap ones first, then a summary (--quick: smaller sets)
 
@@ -222,8 +222,8 @@ MUTANTS = [
     ("cu wait one cycle short",    "core/cu.sv",      "(wait_buf <= WAIT_W'(1))",                  "(wait_buf <= WAIT_W'(0))",                  ["1111"]),
     ("cu wait 1 is a nop",         "core/cu.sv",      "(wait_val != '0);",                         "(wait_val > WAIT_W'(1));",                  ["1111"]),
     ("cu reserved opcode: no done", "core/cu.sv",     "if ((exec && opcode == OPC_END) || exec_rsvd) done_q", "if ((exec && opcode == OPC_END)) done_q", ["1111"]),
-    ("cu no flag on active-slot write", "core/cu.sv", "exec_rsvd || ovf || active_slot_write)",    "exec_rsvd || ovf)",                         ["1111"]),
-    ("cu no flag on buffer overflow", "core/cu.sv",   "exec_rsvd || ovf || active_slot_write)",    "exec_rsvd || active_slot_write)",           ["1111"]),
+    ("cu no flag on active-slot write", "core/cu.sv", "exec_rsvd || ovf || active_slot_write || cl_err)", "exec_rsvd || ovf || cl_err)",                ["1111"]),   # [scaled] cl_err
+    ("cu no flag on buffer overflow", "core/cu.sv",   "exec_rsvd || ovf || active_slot_write || cl_err)", "exec_rsvd || active_slot_write || cl_err)",    ["1111"]),   # [scaled] cl_err
     ("cu ignores run pin",         "core/cu.sv",      "assign pc_en     = run && !done_q",         "assign pc_en     = !done_q",                ["1111"]),
 ]
 
@@ -373,7 +373,7 @@ EXTRA_WHAT = {
     "monitors": "CU / memory invariants checked every clock during random and paused runs",
     "randinit": "random initial register values (3 seeds), RTL vs model",
     "macro": "the SRAM macro's functional model in place of the flop memory",
-    "variants": "other builds: N_SLOTS 1 and 4, arrays 1x1 .. 4x1, 32-bit data",
+    "variants": "other builds: N_SLOTS 1 and 4, arrays 1x1 .. 4x1 and the scaled arrays (2x4 .. 4x4, clusters), 32-bit data",
     "formal": "SymbiYosys on the CU (bounded proofs and cover)",
 }
 
@@ -453,6 +453,10 @@ def suite_lint(a) -> list:
     checks = [verilator_lint("flop memory", ["LYRA_MEM_FLOPS"]),
               verilator_lint("FPGA build (32-bit data)", ["LYRA_FPGA"]),
               verilator_lint("SRAM macro model", ["FUNCTIONAL"], macro, ["--no-timing", "-Wno-fatal"]),
+              # [scaled] the larger arrays (clusters, CLUSTER instruction, streamed SWITCH, 512-byte memory)
+              verilator_lint("scaled 2x4", ["LYRA_MEM_FLOPS", "LYRA_ROWS=2", "LYRA_COLS=4"]),
+              verilator_lint("scaled 4x4, N=4, 512 bytes", ["LYRA_MEM_FLOPS", "LYRA_ROWS=4", "LYRA_COLS=4", "LYRA_NSLOTS=4", "LYRA_MEM_AW=9"]),
+              verilator_lint("scaled 4x4, N=4, 512 bytes, FPGA", ["LYRA_FPGA", "LYRA_ROWS=4", "LYRA_COLS=4", "LYRA_NSLOTS=4", "LYRA_MEM_AW=9"]),
               yosys_check()]
     for c in checks:
         print(f"  [{c['status']}] {c['name']}: {c['detail'][:140]}")
@@ -526,59 +530,48 @@ def suite_macro(a) -> list:
     return runs
 
 
-# (name, rows, cols, n_slots, data_w): builds that the main suites never make
+# (name, rows, cols, n_slots, data_w, mem_aw): builds that the main suites never make. Up to 4 PEs the array is a single cluster of
+# any shape; the "s..." builds are the scaled arrays (more than 4 PEs: 2x2 clusters, the CLUSTER instruction, a streamed SWITCH).
+# [scaled] every build now comes from the -DLYRA_ROWS / COLS / NSLOTS / MEM_AW overrides, not from a patched copy of lyra.sv
 VARIANTS = [
-    ("n1", 2, 2, 1, 16), ("n4", 2, 2, 4, 16), ("w32", 2, 2, 2, 32),
-    ("r1c4", 1, 4, 2, 16), ("r4c1", 4, 1, 2, 16), ("r1c3", 1, 3, 2, 16), ("r3c1", 3, 1, 2, 16),
-    ("r1c2", 1, 2, 2, 16), ("r2c1", 2, 1, 2, 16), ("r1c1", 1, 1, 2, 16),
-    ("n4_r1c3", 1, 3, 4, 16), ("n4_r1c2", 1, 2, 4, 16),
+    ("n1", 2, 2, 1, 16, 8), ("n4", 2, 2, 4, 16, 8), ("w32", 2, 2, 2, 32, 8),
+    ("r1c4", 1, 4, 2, 16, 8), ("r4c1", 4, 1, 2, 16, 8), ("r1c3", 1, 3, 2, 16, 8), ("r3c1", 3, 1, 2, 16, 8),
+    ("r1c2", 1, 2, 2, 16, 8), ("r2c1", 2, 1, 2, 16, 8), ("r1c1", 1, 1, 2, 16, 8),
+    ("n4_r1c3", 1, 3, 4, 16, 8), ("n4_r1c2", 1, 2, 4, 16, 8),
+    ("s2x4", 2, 4, 2, 16, 8), ("s4x2", 4, 2, 2, 16, 8), ("s2x4n4", 2, 4, 4, 16, 8), ("s2x6", 2, 6, 2, 16, 8),
+    ("s4x4", 4, 4, 2, 16, 8), ("s4x4n4", 4, 4, 4, 16, 9), ("s4x4w32", 4, 4, 4, 32, 9),
 ]
 
 
-def patched_rtl(dst: Path, rows: int, cols: int, n_slots: int) -> Path:
-    """A copy of src/rtl with ROWS, COLS and N_SLOTS changed in lyra.sv. The original files are not touched."""
-    shutil.copytree(RTL, dst)
-    f = dst / "lyra.sv"
-    text = f.read_text()
-    for name, val in (("ROWS", rows), ("COLS", cols), ("N_SLOTS", n_slots)):
-        text, n = re.subn(rf"(parameter int {name}\s*=\s*)\d+;", lambda m, v=val: f"{m.group(1)}{v};", text)
-        if n != 1:
-            raise RuntimeError(f"lyra.sv: `parameter int {name}` found {n}x, expected once")
-    f.write_text(text)
-    return dst
-
-
 def suite_variants(a) -> list:
-    """Each variant is built from a patched copy of the RTL (ROWS / COLS / N_SLOTS; 32-bit data through -DLYRA_FPGA) and runs
-    the directed and random tests, the ops tests and the kernel replay (which skips itself where no vector fits)."""
+    """Each variant is a build with the array size, slot count, memory size and data width overridden through defines
+    (-DLYRA_ROWS ... -DLYRA_MEM_AW, 32-bit data through -DLYRA_FPGA); it runs the directed and random tests, the cluster tests,
+    the ops tests and the kernel replay (which skips itself where no vector fits)."""
     only = set(a.variants.split(",")) if a.variants else None
     runs = []
-    tmp = Path(tempfile.mkdtemp(prefix="lyra_var_"))
-    try:
-        for name, rows, cols, ns, dw in VARIANTS:
-            if only and name not in only:
-                continue
-            n = rows * cols
-            layouts = list(dict.fromkeys(["1" * n, mixed_layout(n)] if a.quick else ["1" * n, "0" * n, mixed_layout(n)]))
-            try:
-                rtl = patched_rtl(tmp / name, rows, cols, ns)
-            except Exception as ex:
-                runs.append({"module": "patch", "grid": "-", "label": name, "tests": [], "error": str(ex), "seconds": 0,
-                             "passed": 0, "failed": 1, "skipped": 0, "env": {}})
-                show(runs[-1])
-                continue
-            env = {"LYRA_ROWS": rows, "LYRA_COLS": cols, "LYRA_NSLOTS": ns, "LYRA_DATAW": dw}
-            bld = {"rtl": rtl, "defines": {"LYRA_FPGA": 1} if dw == 32 else {}}
-            for g in layouts:
-                tag = f"_var_{name}"
-                runs.append(run_module(g, "test_lyra", {**env, "LYRA_N": a.n or (25 if a.quick else 60)}, tag=tag, bld=bld,
-                                       label=f"{name} {rows}x{cols} N={ns} {dw}-bit"))
-                if not a.quick and g == mixed_layout(n):          # the heavier modules once per variant, on the mixed layout
-                    runs.append(run_module(g, "test_ops", env, tag=tag, bld=bld, label=f"{name}"))
-                    if (rows, cols) == (2, 2) and ns == 2 and dw == 16:      # the kernel vectors exist for the shipped build only
-                        runs.append(run_module(g, "test_kernels", env, tag=tag, bld=bld, label=f"{name}"))
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+    for name, rows, cols, ns, dw, aw in VARIANTS:
+        if only and name not in only:
+            continue
+        n = rows * cols
+        layouts = list(dict.fromkeys(["1" * n, mixed_layout(n)] if a.quick else ["1" * n, "0" * n, mixed_layout(n)]))
+        env = {"LYRA_ROWS": rows, "LYRA_COLS": cols, "LYRA_NSLOTS": ns, "LYRA_DATAW": dw, "LYRA_MEMAW": aw}
+        defs = {"LYRA_ROWS": rows, "LYRA_COLS": cols, "LYRA_NSLOTS": ns, "LYRA_MEM_AW": aw, **({"LYRA_FPGA": 1} if dw == 32 else {})}
+        bld = {"defines": defs}
+        scaled = n > 4
+        for g in layouts:
+            tag = f"_var_{name}"
+            runs.append(run_module(g, "test_lyra", {**env, "LYRA_N": a.n or (25 if a.quick else 60)}, tag=tag, bld=bld,
+                                   label=f"{name} {rows}x{cols} N={ns} {dw}-bit"))
+            if scaled:
+                runs.append(run_module(g, "test_cluster", {**env, "LYRA_N": a.n or (25 if a.quick else 60)}, tag=tag, bld=bld,
+                                       label=f"{name}"))
+            if not a.quick and g == mixed_layout(n):          # the heavier modules once per variant, on the mixed layout
+                runs.append(run_module(g, "test_ops", env, tag=tag, bld=bld, label=f"{name}"))
+                if scaled:
+                    runs.append(run_module(g, "test_boundary", env, tag=tag, bld=bld, label=f"{name}"))
+                    runs.append(run_module(g, "test_monitors", {**env, "LYRA_N": a.n or 60}, tag=tag, bld=bld, label=f"{name}"))
+                if (rows, cols) == (2, 2) and ns == 2 and dw == 16:      # the kernel vectors exist for the shipped build only
+                    runs.append(run_module(g, "test_kernels", env, tag=tag, bld=bld, label=f"{name}"))
     save(a.out, "variants", runs)
     return runs
 

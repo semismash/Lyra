@@ -28,9 +28,22 @@ package lyra;
     parameter DataBus DATA_MIN = DataBus'({1'b1, {(DATA_W - 1){1'b0}}});   // smallest DataBus value
     // ------------------------------------------------------------------
 
+    // ---------------- [scaled] ----------------
     // ARRAY
+    // the array size can be overridden at build time (-DLYRA_ROWS=2 -DLYRA_COLS=4 ...), the defaults are the tapeout values.
+    // A cluster is a block of 4 PEs (2x2) used only as a config address: the PEs of the whole array are connected as one
+    // flat mesh. With more than 4 PEs ROWS and COLS must both be even; up to 4 PEs the array is a single cluster of any shape.
+    `ifdef LYRA_ROWS
+    parameter int ROWS = `LYRA_ROWS;
+    `else
     parameter int ROWS = 2;
+    `endif
+    `ifdef LYRA_COLS
+    parameter int COLS = `LYRA_COLS;
+    `else
     parameter int COLS = 2;
+    `endif
+    // ------------------------------------------
 
     parameter int SAMPLE_ALL  = 0;            // every PE can select SAMPLE
     parameter int SAMPLE_EDGE = 1;            // only edge PEs can select SAMPLE
@@ -88,15 +101,46 @@ package lyra;
     // contexts, memory, records and schedule ISA (from the architecture spec)
 
     // CONTEXTS
+    // ---------------- [scaled] ----------------
+    `ifdef LYRA_NSLOTS
+    parameter int N_SLOTS  = `LYRA_NSLOTS;                         // context slots per PE: 1, 2 or 4 (build override)
+    `else
     parameter int N_SLOTS  = 2;                                    // context slots per PE: 1, 2 or 4 (spec: 4 if the area fits, otherwise 2)
+    `endif
+    // ------------------------------------------
     parameter int SLOT_W   = (N_SLOTS > 1) ? $clog2(N_SLOTS) : 1;  // width of a per-PE select register / slot number (ceil(log2 N), min 1)
-    parameter int NUM_PES  = ROWS * COLS;                          // PEs per cluster
+    parameter int NUM_PES  = ROWS * COLS;                          // PEs in the array
     parameter int PE_IDX_W = (NUM_PES > 1) ? $clog2(NUM_PES) : 1;  // width of a PE index
     parameter int SW_VEC_W = NUM_PES * SLOT_W;                     // switch vector: one slot number per PE (PE0 in the MSBs)
-    parameter int SW_BYTES = (SW_VEC_W <= 4) ? 1 : 2;              // switch is 1 byte at N = 2 (vvvv in the opcode byte), 2 bytes at N = 4
+    // ---------------- [scaled] ----------------
+    // switch: 1 byte when the vector fits in the opcode byte's low 4 bits (vvvv), otherwise the opcode byte plus ceil(SW_VEC_W / 8)
+    // vector bytes, streamed in PE order. Same as before up to 8 bits (N = 2 with 4 PEs: 1 byte, N = 4 with 4 PEs: 2 bytes)
+    parameter int SW_BYTES = (SW_VEC_W <= 4) ? 1 : 1 + (SW_VEC_W + 7) / 8;
+
+    // CLUSTERS: a cluster is 2x2 PEs, addressed by the CLUSTER register of the CU (ldctx and out use it, switch does not)
+    parameter int CL_ROWS      = 2;                                // PEs per cluster, vertically
+    parameter int CL_COLS      = 2;                                // PEs per cluster, horizontally
+    parameter int PES_PER_CL   = CL_ROWS * CL_COLS;                // 4, the pp field of ldctx and out is 2 bits
+    parameter bit MULTI_CL     = (NUM_PES > PES_PER_CL);           // more than one cluster: the CLUSTER opcode exists
+    parameter int NUM_CL       = MULTI_CL ? NUM_PES / PES_PER_CL : 1;
+    parameter int CL_W         = (NUM_CL > 1) ? $clog2(NUM_CL) : 1;
+
+    // PE address as the CU sends it to the cluster: {cluster, pe in cluster}. With a single cluster it is just the PE index
+    // (row-major, r * COLS + c). Clusters are numbered row-major over the array of clusters, the PEs of a cluster row-major in it.
+    function automatic int pe_addr(input int r, input int c);
+        if (!MULTI_CL) return r * COLS + c;
+        return (((r / CL_ROWS) * (COLS / CL_COLS) + (c / CL_COLS)) * PES_PER_CL) + (r % CL_ROWS) * CL_COLS + (c % CL_COLS);
+    endfunction
+    // ------------------------------------------
 
     // MEMORY AND RECORDS
+    // ---------------- [scaled] ----------------
+    `ifdef LYRA_MEM_AW
+    parameter int MEM_AW    = `LYRA_MEM_AW;                        // address width of the instruction and config memory (build override)
+    `else
     parameter int MEM_AW    = 8;                                   // address width of the instruction and config memory
+    `endif
+    // ------------------------------------------
     parameter int MEM_DEPTH = 2 ** MEM_AW;                         // 256 bytes
     parameter int MEM_W     = 8;                                   // byte-wide memory
     parameter int REC_BYTES = 3;                                   // stored size of one PE config record
@@ -117,7 +161,9 @@ package lyra;
         OPC_LDCTX  = 2,    // 010 ss pp X, then 3 record bytes
         OPC_SWITCH = 3,    // 011 X vvvv (N = 2), or 011 X 0000 then s0 s1 s2 s3 (N = 4)
         OPC_OUT    = 4,    // 100 X pp 00
-        OPC_LOOP   = 5,    // reserved (deferred)
+    // ---------------- [scaled] ----------------
+        OPC_CLUSTER = 5,   // 101 nnnnn                  set the CLUSTER register (arrays with more than one cluster; a reserved opcode otherwise)
+    // ------------------------------------------
         OPC_LD     = 6,    // reserved (scaled version)
         OPC_ST     = 7     // reserved (scaled version)
     } Opcode;              // a reserved opcode is treated as end plus an error flag (proposed)
@@ -147,15 +193,19 @@ package lyra;
     parameter int LDCTX_SLOT_LO  = LDCTX_SLOT_HI - LD_SLOT_W + 1;  // 3
     parameter int LDCTX_PE_HI    = LDCTX_SLOT_LO - 1;          // 2
     parameter int LDCTX_PE_LO    = LDCTX_PE_HI - LD_PE_W + 1;  // 1
-    parameter int LDCTX_X        = LDCTX_PE_LO - 1;            // 0, extra cluster byte follows when 1 (0 on the tapeout)
+    parameter int LDCTX_X        = LDCTX_PE_LO - 1;            // 0, unused (the cluster comes from the CLUSTER register)
     parameter int LDCTX_REC_BYTE = 1;
 
-    // switch: 011 X vvvv (N = 2, one byte), or 011 X 0000 | s0 s1 s2 s3 (N = 4, two bytes)
-    // the vector is right-aligned in the byte that holds it, PE0 in the MSBs, so it goes straight to sw_vec
+    // switch: 011 X vvvv (vector of up to 4 bits, one byte), or 011 X 0000 | v0 v1 ... (SW_BYTES - 1 vector bytes)
+    // the vector bytes are concatenated (first byte in the MSBs), the vector is right-aligned in that, PE0 in the MSBs of the vector
+    // (flat PE order). The switch executes on the clock after its last byte arrived, all select registers load on one edge.
     parameter int SW_X        = OPC_LO - 1;                    // 4
-    parameter int SW_VEC_BYTE = SW_BYTES - 1;                  // 0 at N = 2, 1 at N = 4
-    parameter int SW_VEC_HI   = SW_VEC_W - 1;                  // 3 at N = 2, 7 at N = 4
-    parameter int SW_VEC_LO   = 0;
+    // ---------------- [scaled] ----------------
+    // CLUSTER: 101 nnnnn, n in the low 5 bits (up to 32 clusters)
+    parameter int CL_N_W      = MEM_W - OPC_W;                 // 5
+    parameter int CL_N_HI     = CL_N_W - 1;                    // 4
+    parameter int CL_N_LO     = 0;
+    // ------------------------------------------
 
     // out:    100 X pp 00
     parameter int OUT_PE_W = 2;                                // fixed field width, use the low PE_IDX_W bits
@@ -175,9 +225,13 @@ package lyra;
     endfunction
 
     // the widest instruction is ldctx: the opcode byte plus the record bytes (was REC_W alone, which gave a 3-byte buffer for a 4-byte instruction)
-    localparam int MAX_INST_W_UNALIGNED = max5('{OPC_W, WAIT_W, LD_SLOT_W, LD_PE_W, LDCTX_REC_BYTE * MEM_W + REC_W});
-    localparam int MAX_INST_W  = ((MAX_INST_W_UNALIGNED + MEM_AW - 1) / MEM_AW) * MEM_AW;  // used by buffer (rounded up to 8 bits, max width)
-    localparam int NUM_INST_BUF_ELEMS = MAX_INST_W / MEM_AW;    // number of elements in buffer
+    // ---------------- [scaled] ----------------
+    // the buffer must also hold the longest switch (5 bytes at 4x4 with N = 4). It counts bytes, so it rounds up to MEM_W
+    // (it used MEM_AW, which is the same number at 8 but wrong for a larger address)
+    localparam int MAX_INST_W_UNALIGNED = max5('{OPC_W, WAIT_W, LD_SLOT_W, SW_BYTES * MEM_W, LDCTX_REC_BYTE * MEM_W + REC_W});
+    localparam int MAX_INST_W  = ((MAX_INST_W_UNALIGNED + MEM_W - 1) / MEM_W) * MEM_W;  // used by buffer (rounded up to 8 bits, max width)
+    localparam int NUM_INST_BUF_ELEMS = MAX_INST_W / MEM_W;     // number of elements in buffer
+    // ------------------------------------------
     localparam int INST_PTR_W  = (NUM_INST_BUF_ELEMS > 1) ? $clog2(NUM_INST_BUF_ELEMS) : 1; // pointer to buffer
 
-endpackage
+endpackage

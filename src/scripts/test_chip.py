@@ -12,8 +12,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from isa import AluConfig, AluOp, MacConfig, Params, PEConfig, Sel, cfg_width, encode_cfg  # noqa: E402
-from chip import AluPERef, ArrayModelRef, MacPERef, narrow_out  # noqa: E402
+from isa import (AluConfig, AluOp, Cluster, End, LdCtx, MacConfig, Out, Params, PEConfig, Reserved, Sel, Switch,  # noqa: E402
+                 Wait, assemble, cfg_width, decode, encode, encode_cfg, expand, program_cycles, sw_bytes)
+from chip import (AluPERef, ArrayModelRef, Chip, MacPERef, Pins, cycles_to_done, load_pins, narrow_out)  # noqa: E402
 from kernels import (  # noqa: E402
     U_PATH, default_kernels, delay_line, edge_probe, fir, first_difference,
     pass_, running_max, running_min, sel_toward, weighted_sum,
@@ -352,6 +353,114 @@ class ModelContract(unittest.TestCase):
         self.assertEqual(vec["config"]["0,0"]["kind"], "mac")
         self.assertEqual(alu_vec["config"]["0,1"], {"kind": "alu", "op": "SUB", "sel_a": "SAMPLE",
                                                     "sel_b": "W", "const": 0})
+
+
+class ScaledArrays(unittest.TestCase):
+    """The scaled arrays: 2x2 clusters used as a configuration address, the CLUSTER instruction, a streamed SWITCH, a bigger memory."""
+    SHAPES = [(2, 4, 2, 8), (4, 2, 2, 8), (2, 6, 2, 8), (4, 4, 4, 9)]
+
+    @staticmethod
+    def params(r, c, n, aw):
+        return Params(rows=r, cols=c, n_slots=n, mem_aw=aw)
+
+    @staticmethod
+    def const(pe, k):
+        return AluConfig(AluOp.ADD, Sel.CONST, Sel.ZERO, k)
+
+    @staticmethod
+    def play(p, image, extra=60, mac=None):
+        chip = Chip(p, mac or [False] * p.n_pe)
+        return chip.run([Pins(0)] * 3 + load_pins(image) + [Pins(0)] * extra)
+
+    def test_address_roundtrip(self):
+        for r, c, n, aw in self.SHAPES:
+            p = self.params(r, c, n, aw)
+            seen = set()
+            for pe in range(p.n_pe):
+                cl, k = p.to_addr(pe)
+                self.assertTrue(0 <= cl < p.n_cl and 0 <= k < 4)
+                self.assertEqual(p.from_addr(cl, k), pe)
+                seen.add((cl, k))
+            self.assertEqual(len(seen), p.n_pe)
+
+    def test_clusters_are_2x2_blocks(self):
+        p = self.params(4, 4, 2, 8)                       # PE (row, col) = row * 4 + col; cluster 1 is the top-right block
+        self.assertEqual({p.to_addr(r * 4 + c)[0] for r in (0, 1) for c in (2, 3)}, {1})
+        self.assertEqual({p.to_addr(r * 4 + c)[0] for r in (2, 3) for c in (0, 1)}, {2})
+        self.assertEqual([p.to_addr(r * 4 + c)[1] for r in (0, 1) for c in (0, 1)], [0, 1, 2, 3])
+
+    def test_single_cluster_is_unchanged(self):
+        for r, c in ((2, 2), (1, 3), (4, 1), (1, 1)):
+            p = Params(rows=r, cols=c)
+            self.assertFalse(p.multi_cl)
+            self.assertEqual([p.to_addr(i) for i in range(p.n_pe)], [(0, i) for i in range(p.n_pe)])
+        prog = [LdCtx(1, 3, self.const(3, 5)), Switch([1, 0, 1, 0]), Out(2), End()]
+        self.assertEqual(expand(prog, Params(n_slots=2)), prog)
+
+    def test_odd_tilings_are_rejected(self):
+        for r, c in ((3, 4), (2, 3), (1, 5), (5, 2)):
+            with self.assertRaises(ValueError):
+                assemble([End()], Params(rows=r, cols=c))
+
+    def test_assembler_inserts_cluster_only_on_change(self):
+        p = self.params(2, 4, 2, 8)
+        prog = [LdCtx(1, 0, self.const(0, 1)), LdCtx(1, 1, self.const(1, 2)),      # PEs 0 and 1: cluster 0
+                LdCtx(1, 2, self.const(2, 3)),                                       # PE 2: cluster 1
+                Out(2), Out(3), Out(0), End()]                                       # PE 3: cluster 1, PE 0: cluster 0 again
+        ex = expand(prog, p)
+        self.assertEqual([i.n for i in ex if isinstance(i, Cluster)], [1, 0])
+        self.assertEqual(decode(assemble(prog, p), p, [False] * 8), ex)
+
+    def test_streamed_switch(self):
+        self.assertEqual(sw_bytes(Params()), 1)
+        self.assertEqual(sw_bytes(self.params(2, 4, 2, 8)), 2)
+        self.assertEqual(sw_bytes(self.params(4, 4, 4, 9)), 5)
+        p = self.params(4, 4, 4, 9)
+        vec = [(i * 3 + 1) % 4 for i in range(16)]
+        img = encode(Switch(vec), p)
+        self.assertEqual(len(img), 5)
+        back = decode(bytes(img) + bytes(encode(End(), p)), p, [False] * 16)
+        self.assertEqual(back[0], Switch(vec))
+
+    def test_cluster_instruction_rules(self):
+        with self.assertRaises(ValueError):
+            encode(Cluster(1), Params())                  # a single-cluster build has no CLUSTER
+        with self.assertRaises(ValueError):
+            encode(Reserved(5), self.params(2, 4, 2, 8))    # opcode 5 is CLUSTER there
+        self.assertEqual(len(encode(Reserved(5), Params())), 1)   # and stays reserved on the tapeout build
+
+    def test_memory_size(self):
+        p = self.params(4, 4, 4, 9)
+        prog = [LdCtx(s, pe, self.const(pe, 1)) for s in range(4) for pe in range(16)] + [End()]
+        self.assertGreater(len(assemble(prog, p)), 256)    # 256 PEs-slots x 4 bytes + CLUSTER bytes: needs the 512-byte memory
+        with self.assertRaises(ValueError):
+            assemble(prog, self.params(4, 4, 4, 8))
+
+    def test_bad_cluster_raises_flag_and_blocks_ldctx_out(self):
+        p = self.params(2, 4, 2, 8)
+        raw = b"".join(bytes(encode(i, p)) for i in [
+            Cluster(2), LdCtx(1, 0, self.const(0, 77)), Out(1), Switch([1] * 8), Wait(3), End()])
+        outs = self.play(p, raw)
+        self.assertEqual(outs[-1].flag, 1)
+        self.assertEqual(outs[-1].done, 1)
+        self.assertNotIn(77, [o.uo_out for o in outs])
+
+    def test_flag_clean_with_valid_clusters(self):
+        p = self.params(4, 4, 4, 9)
+        prog = [LdCtx(1, pe, self.const(pe, pe + 1)) for pe in range(16)] + [Switch([1] * 16), Out(15), Wait(4), End()]
+        outs = self.play(p, assemble(prog, p), extra=cycles_to_done(program_cycles(prog, p)) + 10)
+        self.assertEqual(outs[-1].flag, 0)
+        self.assertEqual(outs[-1].uo_out, 16)
+
+    def test_cluster_register_resets_on_load(self):
+        p = self.params(2, 4, 2, 8)
+        a = assemble([Cluster(1), LdCtx(1, 2, self.const(2, 3)), End()], p)
+        b = assemble([LdCtx(1, 0, self.const(0, 9)), Switch([1] * 8), Out(0), End()], p)
+        self.assertEqual([i for i in expand([LdCtx(1, 0, self.const(0, 9))], p) if isinstance(i, Cluster)], [])
+        chip = Chip(p, [False] * 8)
+        outs = chip.run([Pins(0)] * 3 + load_pins(a) + [Pins(0)] * 30 + load_pins(b) + [Pins(0)] * 40)
+        self.assertEqual(outs[-1].uo_out, 9)
+        self.assertEqual(outs[-1].flag, 0)
 
 
 if __name__ == "__main__":

@@ -47,7 +47,7 @@ module cu import lyra::*; #(
     //              straight from inst_buf), and buf_ovr is high: the byte arriving in the same cycle, which is the first
     //              byte of the next instruction, is written into slot 0 and the pointer restarts from there
     // So every instruction costs its own length in cycles, and a wait adds n on top of its 2 bytes:
-    //   end 1, out 1, switch SW_BYTES (1 at N = 2), ldctx 4, wait 2 + n
+    //   end 1, out 1, cluster 1, switch SW_BYTES (1 at N = 2 with 4 PEs), ldctx 4, wait 2 + n
     // A wait with n != 0 stops the fetch in the cycle it executes (the byte in flight at that moment is the next
     // instruction's first byte and is kept in slot 0), holds it for n cycles and restarts the read one cycle before
     // the count reaches 0, so the next instruction is not delayed by the read latency.
@@ -147,7 +147,50 @@ module cu import lyra::*; #(
 
     assign complete  = (inst_buf_ptr != '0) && (inst_buf_ptr >= inst_len);
     assign exec      = run && !done_q && complete && (wait_buf == '0);
-    assign exec_rsvd = exec && (opcode inside {OPC_LOOP, OPC_LD, OPC_ST});
+    // ---------------- [scaled] ----------------
+    // the CLUSTER opcode is only valid when there is more than one cluster, otherwise it is reserved like before
+    assign exec_rsvd = exec && ((opcode inside {OPC_LD, OPC_ST}) || (!MULTI_CL && opcode == OPC_CLUSTER));
+
+    // CLUSTER register: which cluster ldctx and out address (switch is not affected, it sets every PE). Reset to 0, so every
+    // load starts at cluster 0. A cluster number that does not exist raises flag and turns ldctx and out into no-ops until the
+    // next valid CLUSTER (cl_bad), the same way a PE index that does not exist is ignored.
+    logic [CL_W - 1 : 0]   cl_reg;
+    logic                  cl_bad;
+    logic [CL_N_W - 1 : 0] cl_n;
+    logic                  cl_set;      // a CLUSTER instruction executes now
+    logic                  cl_err;      // ... with a cluster number that does not exist
+    assign cl_n = inst_buf[0][CL_N_HI : CL_N_LO];
+
+    if (MULTI_CL) begin : gen_cluster_reg
+        assign cl_set = exec && (opcode == OPC_CLUSTER);
+        assign cl_err = cl_set && (int'(cl_n) >= NUM_CL);
+        always_ff @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                cl_reg <= '0;
+                cl_bad <= 1'b0;
+            end else if (cl_set) begin
+                cl_reg <= cl_n[CL_W - 1 : 0];
+                cl_bad <= (int'(cl_n) >= NUM_CL);
+            end
+        end
+        // PE address sent to the cluster module: {cluster, pe in cluster}
+        assign cfg_pe = {cl_reg, inst_buf[0][LDCTX_PE_LO +: LD_PE_W]};
+        assign out_pe = {cl_reg, inst_buf[0][OUT_PE_LO +: OUT_PE_W]};
+    end else begin : gen_no_cluster_reg
+        assign cl_set = 1'b0;
+        assign cl_err = 1'b0;
+        assign cl_reg = '0;
+        assign cl_bad = 1'b0;
+        assign cfg_pe = inst_buf[0][LDCTX_PE_LO +: OUT_SEL_W];
+        assign out_pe = inst_buf[0][OUT_PE_LO +: OUT_SEL_W];
+    end
+
+    // the switch vector: the bytes of the instruction concatenated (first byte in the MSBs), vector right-aligned in them
+    logic [SW_BYTES * MEM_W - 1 : 0] sw_cat;
+    always_comb begin
+        for (int i = 0; i < SW_BYTES; i++) sw_cat[(SW_BYTES - 1 - i) * MEM_W +: MEM_W] = inst_buf[i];
+    end
+    // ------------------------------------------
 
     always_comb begin
         // default output ports
@@ -156,23 +199,27 @@ module cu import lyra::*; #(
         out_set = 1'b0;
 
         // direct index from instructions
-        cfg_pe   = inst_buf[0][LDCTX_PE_LO +: OUT_SEL_W];
         cfg_slot = inst_buf[0][LDCTX_SLOT_LO +: SLOT_W];
         for (int i = 0; i < REC_BYTES; i++) cfg_rec[(REC_BYTES - 1 - i) * MEM_W +: MEM_W] = inst_buf[LDCTX_REC_BYTE + i];   // first record byte in the MSBs
-        sw_vec   = inst_buf[SW_VEC_BYTE][SW_VEC_HI : SW_VEC_LO];
-        out_pe   = inst_buf[0][OUT_PE_LO +: OUT_SEL_W];
+        // ---------------- [scaled] ----------------
+        sw_vec   = sw_cat[SW_VEC_W - 1 : 0];     // cfg_pe and out_pe are assigned above (they depend on the CLUSTER register)
+        // ------------------------------------------
 
         // one-cycle strobes, end and wait are handled in the registers
         if (exec) begin
             case (opcode)
                 OPC_LDCTX: begin
-                    cfg_we = 1'b1;
+        // ---------------- [scaled] ----------------
+                    cfg_we = !cl_bad;
+        // ------------------------------------------
                 end
                 OPC_SWITCH: begin
                     sw_en = 1'b1;
                 end
                 OPC_OUT: begin
-                    out_set = 1'b1;
+        // ---------------- [scaled] ----------------
+                    out_set = !cl_bad;
+        // ------------------------------------------
                 end
                 default: begin
                 end
@@ -187,11 +234,13 @@ module cu import lyra::*; #(
             flag_q <= 1'b0;
         end else begin
             if ((exec && opcode == OPC_END) || exec_rsvd) done_q <= 1'b1;
-            if (exec_rsvd || ovf || active_slot_write)    flag_q <= 1'b1;
+            // ---------------- [scaled] ----------------
+            if (exec_rsvd || ovf || active_slot_write || cl_err) flag_q <= 1'b1;
+            // ------------------------------------------
         end
     end
 
     assign done = done_q;
     assign flag = flag_q;
 
-endmodule
+endmodule

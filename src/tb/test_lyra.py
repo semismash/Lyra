@@ -12,7 +12,7 @@ Environment variables:
     LYRA_N      random scenarios (default 200)
     LYRA_GRID_MAC  PE types of the DUT, one char per PE, PE 3 first: "1111" = all MAC, "0000" = all ALU, "0110" = PE1 and
                 PE2 MAC. run_tests.py builds the DUT with the same layout (default "1111").
-    LYRA_ROWS, LYRA_COLS, LYRA_NSLOTS, LYRA_DATAW, LYRA_EDGE
+    LYRA_ROWS, LYRA_COLS, LYRA_NSLOTS, LYRA_DATAW, LYRA_EDGE, LYRA_MEMAW
                 array shape, context slots, data width and edge-only sampling of the DUT build (defaults 2, 2, 2, 16, 0).
                 They must match the RTL build; verify.py `variants` builds copies of the RTL to match.
     LYRA_RANDINIT  1 = the DUT was built with random initial register values (verify.py `randinit`): the first reset is
@@ -38,7 +38,7 @@ def _env(name: str, default: int) -> int:
 
 
 P = Params(rows=_env("LYRA_ROWS", 2), cols=_env("LYRA_COLS", 2), n_slots=_env("LYRA_NSLOTS", 2),
-           data_w=_env("LYRA_DATAW", 16), sample_edge_only=bool(_env("LYRA_EDGE", 0)))
+           data_w=_env("LYRA_DATAW", 16), sample_edge_only=bool(_env("LYRA_EDGE", 0)), mem_aw=_env("LYRA_MEMAW", 8))
 RANDINIT = _env("LYRA_RANDINIT", 0) == 1
 GM = os.environ.get("LYRA_GRID_MAC", "1" * P.n_pe)
 GRID_MAC = [c == "1" for c in GM[::-1]]      # GRID_MAC[i] is PE i (bit i of the RTL parameter)
@@ -57,6 +57,10 @@ def pe_n(k: int) -> int:
 def slot_n(k: int) -> int:
     """Slot number k, folded into the available slots."""
     return k % P.n_slots
+
+
+# [scaled] opcode 5 is CLUSTER when the array has more than one cluster, so it is only reserved on a single-cluster build
+RESERVED = (6, 7) if P.multi_cl else (5, 6, 7)
 
 
 def vec(*slots: int) -> list[int]:
@@ -90,7 +94,7 @@ async def reset(dut) -> None:
         # random power-up state: the program memory is undefined until it has been written. Fill all of it with zeros (the
         # state the model starts in) and then reset again, so everything else is checked from a defined memory.
         _FILLED = True
-        stim = idle(2) + load_pins(bytes(256)) + idle(30)
+        stim = idle(2) + load_pins(bytes(P.mem_depth)) + idle(30)
         CHIP.run(stim)
         await drive(dut, stim)
         dut.rst_n.value = 0
@@ -184,7 +188,7 @@ def rand_program(rng: random.Random, with_end: bool = True):
         elif k < 0.97:
             prog.append(Out(rng.randrange(P.n_pe)))
         else:
-            prog.append(Reserved(rng.choice([5, 6, 7])))
+            prog.append(Reserved(rng.choice(RESERVED)))
     return prog + ([End()] if with_end else [])
 
 
@@ -273,7 +277,7 @@ async def test_active_slot_write_sets_flag(dut):
 @cocotb.test()
 async def test_reserved_opcode(dut):
     """Opcodes 5..7 stop the CU like END and also raise flag."""
-    for opc in (5, 6, 7):
+    for opc in RESERVED:
         await reset(dut)
         pins, last = load([Out(pe_n(1)), Reserved(opc)])
         exp = await check(dut, idle(2) + pins + idle(20), f"reserved opcode {opc}")

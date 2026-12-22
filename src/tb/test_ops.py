@@ -167,5 +167,6 @@ async def test_connectivity(dut):
                            else AluConfig(AluOp.ADD, Sel.CONST, Sel.ZERO, const_of(j)))
                 prog.append(LdCtx(0, j, cfg))
             _, outs = await stream(dut, prog + [Out(i), End()], [0] * 12)
-            assert all(v == want for v in outs[6:12]), \
-                f"PE{i} reading {sel.name}: expected {want}, got {outs[6:12]}"
+            # [scaled] uo_out is an unsigned byte, so compare against byte(want)
+            assert all(v == byte(want) for v in outs[6:12]), \
+                f"PE{i} reading {sel.name}: expected {byte(want)}, got {outs[6:12]}"

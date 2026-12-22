@@ -31,8 +31,8 @@ import cocotb
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 from chip import Pins, cycles_to_done, load_pins                                              # noqa: E402
-from isa import (AluConfig, AluOp, End, LdCtx, MEM_DEPTH, MacConfig, Out, Sel, Switch, Wait,   # noqa: E402
-                 assemble, encode, program_cycles)
+from isa import (AluConfig, AluOp, End, LdCtx, MacConfig, Out, Sel, Switch, Wait,   # noqa: E402
+                 assemble, encode, expand, program_cycles)
 from test_lyra import (GRID_MAC, P, check, count_cfg, drive, idle, load, pe_n, rand_cfg,          # noqa: E402
                        reset, slot_n, vec)
 
@@ -47,17 +47,37 @@ def noisy(pins: list[Pins], rng: random.Random) -> list[Pins]:
 
 
 # ---------------------------------------------------------------- model-checked corner cases
+def size(prog) -> int:
+    """Bytes of the program once assemble() has put the CLUSTER instructions in (no memory-size check)."""
+    return sum(len(encode(i, P)) for i in expand(prog, P))    # [scaled]
+
+
+def cl0_pe(k: int) -> int:
+    """A PE of cluster 0 (the cluster every program starts in), so a long run of OUTs needs no CLUSTER instruction."""
+    return P.from_addr(0, k % min(4, P.n_pe)) if P.multi_cl else pe_n(k)    # [scaled]
+
+
 @cocotb.test()
 async def test_full_memory(dut):
-    """63 LDCTX (4 bytes each), 3 OUT and an END: exactly 256 bytes, so the END sits at address 255."""
+    """LDCTX (4 bytes each, plus any CLUSTER bytes) as many as fit, then OUTs and an END: exactly one memory (256 bytes on the
+    tapeout build), so the END sits at the last address."""
     rng = random.Random(SEED)
     prog = []
-    for k in range(63):
+    k = 0
+    # [scaled] fill by size, because the number of bytes per LDCTX and the memory depth depend on the build
+    while True:
         pe = pe_n(k)
-        prog.append(LdCtx(slot_n(k // P.n_pe), pe, rand_cfg(rng, GRID_MAC[pe])))
-    prog += [Out(pe_n(k)) for k in range(3)] + [End()]
+        nxt = LdCtx(slot_n(k // P.n_pe), pe, rand_cfg(rng, GRID_MAC[pe]))
+        if size(prog + [nxt, End()]) > P.mem_depth:
+            break
+        prog.append(nxt)
+        k += 1
+    last_pe = prog[-1].pe
+    while size(prog + [End()]) < P.mem_depth:
+        prog.append(Out(last_pe))
+    prog.append(End())
     image = assemble(prog, P)
-    assert len(image) == MEM_DEPTH, f"test bug: image is {len(image)} bytes"
+    assert len(image) == P.mem_depth, f"test bug: image is {len(image)} bytes"
     await reset(dut)
     pins, last = load(prog)
     exp = await check(dut, idle(2) + noisy(pins, rng) + idle(cycles_to_done(program_cycles(prog, P)) + 30), "full memory")
@@ -66,23 +86,23 @@ async def test_full_memory(dut):
 
 @cocotb.test()
 async def test_pc_wrap_no_end(dut):
-    """256 OUT instructions, no END: the CU reads address 255, wraps to 0, and goes on executing the same bytes."""
-    prog = [Out(pe_n(k)) for k in range(MEM_DEPTH)]
+    """One memory of OUT instructions and no END: the CU reads the last address, wraps to 0, and goes on executing the same bytes."""
+    prog = [Out(cl0_pe(k)) for k in range(P.mem_depth)]
     image = assemble(prog, P)
-    assert len(image) == MEM_DEPTH
+    assert len(image) == P.mem_depth
     await reset(dut)
     pins, _ = load(prog)
-    exp = await check(dut, idle(2) + pins + idle(700), "pc wrap, no END")
+    exp = await check(dut, idle(2) + pins + idle(P.mem_depth * 3 - 60), "pc wrap, no END")
     assert exp[-1].done == 0, "the model says a program with no END finished"
 
 
 @cocotb.test()
 async def test_load_longer_than_memory(dut):
-    """Load 260 bytes: 256 OUT bytes, then 4 END bytes. The memory pointer wraps, so the last 4 bytes land on addresses 0..3
+    """Load one memory of OUT bytes and then 4 END bytes. The memory pointer wraps, so the last 4 bytes land on addresses 0..3
     and the program starts with END."""
-    image = bytes(encode(Out(pe_n(k)), P)[0] for k in range(MEM_DEPTH)) + bytes(4)
+    image = bytes(encode(Out(cl0_pe(k)), P)[0] for k in range(P.mem_depth)) + bytes(4)
     await reset(dut)
-    exp = await check(dut, idle(2) + load_pins(image) + idle(60), "load of 260 bytes")
+    exp = await check(dut, idle(2) + load_pins(image) + idle(60), "load of one memory and 4 more bytes")
     assert exp[-1].done == 1, "the model does not wrap the load pointer (END from the wrapped bytes expected)"
 
 

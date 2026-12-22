@@ -24,6 +24,10 @@ class Params:
     sample_edge_only: bool = False
     # context slots per PE (RTL N_SLOTS). Every PE has one select register, reset value 0.
     n_slots: int = 1
+# ---------------- [scaled] ----------------
+    # address width of the program memory (RTL MEM_AW)
+    mem_aw: int = 8
+# ------------------------------------------
 
     def __post_init__(self):
         if self.n_slots < 1:
@@ -33,11 +37,55 @@ class Params:
     def n_pe(self) -> int:
         return self.rows * self.cols
 
+# ---------------- [scaled] ----------------
+    @property
+    def mem_depth(self) -> int:
+        return 1 << self.mem_aw
+
+    # clusters: 2x2 blocks of PEs, used only as a config address. A flat PE index is r * cols + c. With 4 PEs or fewer the
+    # array is one cluster and the PE index is the address (any shape); with more, rows and cols must both be even.
+    @property
+    def multi_cl(self) -> bool:
+        return self.n_pe > PES_PER_CL
+
+    @property
+    def n_cl(self) -> int:
+        return self.n_pe // PES_PER_CL if self.multi_cl else 1
+
+    @property
+    def cl_w(self) -> int:
+        return max(1, (self.n_cl - 1).bit_length())
+
+    def to_addr(self, pe: int) -> Tuple[int, int]:
+        """(cluster, pe in cluster) of a flat PE index. Clusters are numbered row-major over the array of clusters, the PEs
+        of a cluster row-major inside it (RTL pe_addr)."""
+        if not self.multi_cl:
+            return 0, pe
+        r, c = divmod(pe, self.cols)
+        return (r // CL_ROWS) * (self.cols // CL_COLS) + c // CL_COLS, (r % CL_ROWS) * CL_COLS + c % CL_COLS
+
+    def from_addr(self, cluster: int, pe_in_cl: int) -> int:
+        """Flat PE index of an address, or n_pe (a PE that does not exist) if there is none."""
+        if not self.multi_cl:
+            return pe_in_cl if pe_in_cl < self.n_pe else self.n_pe
+        if cluster >= self.n_cl:
+            return self.n_pe
+        per_row = self.cols // CL_COLS
+        r = (cluster // per_row) * CL_ROWS + pe_in_cl // CL_COLS
+        c = (cluster % per_row) * CL_COLS + pe_in_cl % CL_COLS
+        return r * self.cols + c
+# ------------------------------------------
+
 
 SEL_W = 3
 ALU_OP_W = 3
 MEM_W = 8                # program memory word (bits)
-MEM_DEPTH = 256          # program memory bytes (RTL MEM_DEPTH, 8-bit address)
+MEM_DEPTH = 256          # program memory bytes of the default build (RTL MEM_DEPTH, 8-bit address); see Params.mem_depth
+# ---------------- [scaled] ----------------
+PES_PER_CL = 4           # a cluster is 2x2 PEs
+CL_ROWS = 2
+CL_COLS = 2
+# ------------------------------------------
 
 
 # ---------------------------------------------------------------- PE configs
@@ -169,8 +217,11 @@ def sw_vec_w(p: Params) -> int:
 
 
 def sw_bytes(p: Params) -> int:
-    """A switch is 1 byte when the vector fits in the opcode byte's low 4 bits, else 2 (RTL SW_BYTES)."""
-    return 1 if sw_vec_w(p) <= 4 else 2
+    """A switch is 1 byte when the vector fits in the opcode byte's low 4 bits, otherwise the opcode byte plus
+    ceil(vector bits / 8) vector bytes (RTL SW_BYTES)."""
+# ---------------- [scaled] ----------------
+    return 1 if sw_vec_w(p) <= 4 else 1 + (sw_vec_w(p) + 7) // 8
+# ------------------------------------------
 
 
 def encode_switch_vector(vector: List[int], p: Params) -> int:
@@ -191,6 +242,10 @@ def decode_switch_vector(v: int, p: Params) -> List[int]:
 
 # ---------------------------------------------------------------- instructions
 OPC_END, OPC_WAIT, OPC_LDCTX, OPC_SWITCH, OPC_OUT = 0, 1, 2, 3, 4    # 5, 6, 7 are reserved
+# ---------------- [scaled] ----------------
+OPC_CLUSTER = 5        # valid only when the array has more than one cluster, otherwise reserved
+CL_N_W = 5             # cluster number field of the CLUSTER instruction (low bits of the byte)
+# ------------------------------------------
 OPC_SHIFT = 5          # opcode in bits [7:5] of the first byte
 WAIT_W = 13
 WAIT_MAX = (1 << WAIT_W) - 1
@@ -226,16 +281,30 @@ class Out:
 
 @dataclass
 class Reserved:
-    opcode: int             # 5..7: behaves as END and raises the flag
+    opcode: int             # 5..7: behaves as END and raises the flag (5 is CLUSTER when the array has more than one cluster)
 
 
-type Instruction = End | Wait | LdCtx | Switch | Out | Reserved
+# ---------------- [scaled] ----------------
+@dataclass
+class Cluster:
+    n: int                  # which cluster ldctx and out address from now on (until the next CLUSTER or the next load)
+
+
+# ------------------------------------------
+
+type Instruction = End | Wait | LdCtx | Switch | Out | Reserved | Cluster
 
 
 def _check_fields(p: Params) -> None:
-    # the instruction fields are fixed 2-bit slot and PE numbers
-    if p.n_pe > 4 or p.n_slots > 4:
-        raise ValueError("this ISA format carries 2-bit PE and slot fields: at most 4 PEs and 4 slots")
+    # the instruction fields are fixed 2-bit slot and PE numbers, a PE is addressed by CLUSTER and a PE number in the cluster
+# ---------------- [scaled] ----------------
+    if p.n_slots > 4:
+        raise ValueError("this ISA format carries 2-bit slot fields: at most 4 slots")
+    if p.multi_cl and (p.rows % CL_ROWS or p.cols % CL_COLS):
+        raise ValueError(f"with more than {PES_PER_CL} PEs rows and cols must both be even, got {p.rows}x{p.cols}")
+    if p.n_cl > (1 << CL_N_W):
+        raise ValueError(f"the CLUSTER field holds at most {1 << CL_N_W} clusters, the array has {p.n_cl}")
+# ------------------------------------------
 
 
 def encode(i: Instruction, p: Params) -> bytes:
@@ -251,20 +320,38 @@ def encode(i: Instruction, p: Params) -> bytes:
             if not 0 <= slot < p.n_slots or not 0 <= pe < p.n_pe:
                 raise ValueError(f"ldctx slot {slot} / pe {pe} out of range")
             validate_cfg((pe // p.cols, pe % p.cols), cfg, p)
+# ---------------- [scaled] ----------------
+            # the PE number in the instruction is the one inside its cluster, the cluster itself comes from a CLUSTER
+            # instruction before it (assemble() puts those in)
+            pe = p.to_addr(pe)[1]
+# ------------------------------------------
             return bytes([OPC_LDCTX << OPC_SHIFT | slot << 3 | pe << 1]) + encode_cfg(cfg, p).to_bytes(REC_BYTES, "big")
         case Switch(vector):
             d = encode_switch_vector(vector, p)
+# ---------------- [scaled] ----------------
             if sw_bytes(p) == 1:
                 return bytes([OPC_SWITCH << OPC_SHIFT | d])
-            return bytes([OPC_SWITCH << OPC_SHIFT, d])
+            return bytes([OPC_SWITCH << OPC_SHIFT]) + d.to_bytes(sw_bytes(p) - 1, "big")     # vector bytes, first byte in the MSBs
+# ------------------------------------------
         case Out(pe):
             if not 0 <= pe < p.n_pe:
                 raise ValueError(f"out pe {pe} out of range")
-            return bytes([OPC_OUT << OPC_SHIFT | pe << 2])
+# ---------------- [scaled] ----------------
+            return bytes([OPC_OUT << OPC_SHIFT | p.to_addr(pe)[1] << 2])
+# ------------------------------------------
         case Reserved(opcode):
-            if not 5 <= opcode <= 7:
+            if not 5 <= opcode <= 7 or (opcode == OPC_CLUSTER and p.multi_cl):
                 raise ValueError(f"opcode {opcode} is not reserved")
             return bytes([opcode << OPC_SHIFT])
+# ---------------- [scaled] ----------------
+        case Cluster(n):
+            if not p.multi_cl:
+                raise ValueError("this array has one cluster: opcode 5 is reserved, there is no CLUSTER instruction")
+            if not 0 <= n < (1 << CL_N_W):
+                raise ValueError(f"cluster number {n} not in 0..{(1 << CL_N_W) - 1}")
+            return bytes([OPC_CLUSTER << OPC_SHIFT | n])
+# ------------------------------------------
+
     raise TypeError(f"not an instruction: {i!r}")
 
 
@@ -281,9 +368,13 @@ def inst_length(first_byte: int, p: Params) -> int:
             return 1
 
 
-def decode_one(byte_at: Callable[[int], int], p: Params, grid_mac: List[bool]) -> Tuple[Instruction, int]:
+def decode_one(byte_at: Callable[[int], int], p: Params, grid_mac: List[bool], cluster: int | None = 0
+               ) -> Tuple[Instruction, int]:
     """Decode the instruction whose bytes are byte_at(0), byte_at(1), ... Returns (instruction, length).
-    grid_mac says which PEs are MACs, because a config record is 17 bits for an ALU and 20 for a MAC."""
+    grid_mac says which PEs are MACs, because a config record is 17 bits for an ALU and 20 for a MAC.
+    cluster is the value of the CU's CLUSTER register (None: a cluster that does not exist, ldctx and out do nothing).
+    The instructions come back with flat PE indexes; a PE that does not exist is n_pe (ldctx), and out is -1 when
+    it does nothing at all because the cluster does not exist."""
     b0 = byte_at(0)
     op, n = b0 >> OPC_SHIFT, inst_length(b0, p)
     match op:
@@ -293,16 +384,26 @@ def decode_one(byte_at: Callable[[int], int], p: Params, grid_mac: List[bool]) -
             return Wait((b0 & 0x1F) << 8 | byte_at(1)), n
         case 2:
             # the slot and PE fields are 2 bits wide in the byte, the hardware uses only their low bits
-            pe = (b0 >> 1 & 3) & ((1 << pe_idx_w(p)) - 1)
             slot = (b0 >> 3 & 3) & ((1 << slot_w(p)) - 1)
+# ---------------- [scaled] ----------------
+            field = (b0 >> 1 & 3) & (((1 << pe_idx_w(p)) - 1) if not p.multi_cl else 3)
+            pe = p.n_pe if cluster is None else p.from_addr(cluster, field)
+# ------------------------------------------
             rec = int.from_bytes(bytes(byte_at(k) for k in range(1, 1 + REC_BYTES)), "big")
             is_mac = grid_mac[pe] if pe < len(grid_mac) else True
             return LdCtx(slot, pe, decode_cfg(rec, is_mac, p)), n
         case 3:
-            d = b0 & 0xF if n == 1 else byte_at(1)
+# ---------------- [scaled] ----------------
+            d = b0 & 0xF if n == 1 else int.from_bytes(bytes(byte_at(k) for k in range(1, n)), "big") & ((1 << sw_vec_w(p)) - 1)
+# ------------------------------------------
             return Switch(decode_switch_vector(d, p)), n
         case 4:
-            return Out((b0 >> 2 & 3) & ((1 << pe_idx_w(p)) - 1)), n
+# ---------------- [scaled] ----------------
+            field = (b0 >> 2 & 3) & (((1 << pe_idx_w(p)) - 1) if not p.multi_cl else 3)
+            return Out(-1 if cluster is None else p.from_addr(cluster, field)), n
+        case 5 if p.multi_cl:
+            return Cluster(b0 & ((1 << CL_N_W) - 1)), n
+# ------------------------------------------
         case _:
             return Reserved(op), n
 
@@ -311,11 +412,18 @@ def decode(image: bytes, p: Params, grid_mac: List[bool]) -> List[Instruction]:
     """Instructions of a program image, up to and including the first END or reserved opcode."""
     out: List[Instruction] = []
     k = 0
+# ---------------- [scaled] ----------------
+    cluster: int | None = 0                         # the CLUSTER register, reset to 0
+# ------------------------------------------
     while k < len(image):
         need = inst_length(image[k], p)
         if k + need > len(image):
             break                                   # truncated instruction at the end of the image
-        inst, n = decode_one(lambda j, k=k: image[k + j], p, grid_mac)
+# ---------------- [scaled] ----------------
+        inst, n = decode_one(lambda j, k=k: image[k + j], p, grid_mac, cluster)
+        if isinstance(inst, Cluster):
+            cluster = inst.n if inst.n < p.n_cl else None
+# ------------------------------------------
         out.append(inst)
         k += n
         if isinstance(inst, (End, Reserved)):
@@ -323,10 +431,34 @@ def decode(image: bytes, p: Params, grid_mac: List[bool]) -> List[Instruction]:
     return out
 
 
+# ---------------- [scaled] ----------------
+def expand(prog: List[Instruction], p: Params) -> List[Instruction]:
+    """The program with the CLUSTER instructions that ldctx and out need put in: one before the first one that addresses a
+    cluster other than the current one (the register is 0 after a load). A CLUSTER already in `prog` is respected and
+    tracked. A program for a single-cluster array comes back unchanged."""
+    if not p.multi_cl:
+        return list(prog)
+    out: List[Instruction] = []
+    cur = 0
+    for i in prog:
+        if isinstance(i, Cluster):
+            cur = i.n
+        elif isinstance(i, (LdCtx, Out)) and i.pe < p.n_pe:
+            want = p.to_addr(i.pe)[0]
+            if want != cur:
+                out.append(Cluster(want))
+                cur = want
+        out.append(i)
+    return out
+# ------------------------------------------
+
+
 def assemble(prog: List[Instruction], p: Params) -> bytes:
-    image = b"".join(encode(i, p) for i in prog)
-    if len(image) > MEM_DEPTH:
-        raise ValueError(f"program is {len(image)} bytes, the memory holds {MEM_DEPTH}")
+# ---------------- [scaled] ----------------
+    image = b"".join(encode(i, p) for i in expand(prog, p))
+    if len(image) > p.mem_depth:
+        raise ValueError(f"program is {len(image)} bytes, the memory holds {p.mem_depth}")
+# ------------------------------------------
     return image
 
 
@@ -343,4 +475,6 @@ def cost(i: Instruction, p: Params) -> int:
 
 
 def program_cycles(prog: List[Instruction], p: Params) -> int:
-    return sum(cost(i, p) for i in prog)
+# ---------------- [scaled] ----------------
+    return sum(cost(i, p) for i in expand(prog, p))      # the CLUSTER instructions that assemble() puts in cost a cycle each
+# ------------------------------------------

@@ -24,7 +24,7 @@ Properties (S(t) = the sampled state in cycle t):
 Environment variables:
     LYRA_N            random scenarios per test (default 200)
     LYRA_SEED         seed (default random, printed)
-    LYRA_NUM_BUF      bytes in the CU instruction buffer (default 4)
+    LYRA_NUM_BUF      bytes in the CU instruction buffer (default: the longest instruction, 4 or the SWITCH length if that is longer)
     LYRA_MON_REPORT   path prefix; the counts and violations go to <prefix>.<test name>.json
 """
 import json
@@ -41,10 +41,11 @@ from cocotb.triggers import FallingEdge, Timer
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 from chip import Pins                                                    # noqa: E402
-from test_lyra import check, drive, reset, scenario                      # noqa: E402
+from test_lyra import P, check, drive, reset, scenario                      # noqa: E402
 
-NUM_BUF = int(os.environ.get("LYRA_NUM_BUF", 4))
-MEM_DEPTH = 256
+from isa import sw_bytes                                                  # noqa: E402  [scaled]
+NUM_BUF = int(os.environ.get("LYRA_NUM_BUF", max(4, sw_bytes(P))))   # [scaled] the longest instruction: LDCTX (4), or a streamed SWITCH
+MEM_DEPTH = 1 << int(os.environ.get('LYRA_MEMAW', 8))
 STATS: Counter = Counter()
 VIOL: list = []
 
