@@ -1,8 +1,8 @@
 {
   "suite": "kernels",
   "meta": {
-    "date": "2026-12-22T11:46:39+05:30",
-    "commit": "0df7939",
+    "date": "2026-12-23T13:30:38+05:30",
+    "commit": "a97102c",
     "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
@@ -15,19 +15,21 @@
       "grid": "0000",
       "label": "",
       "env": {
-        "LYRA_KERNEL_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/kernels_0000_detail.json"
+        "LYRA_KERNEL_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/kernels_0000_detail.json",
+        "LYRA_ROWS": "2",
+        "LYRA_COLS": "2"
       },
       "tests": [
         {
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.189
+          "seconds": 0.183
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_kernels",
-      "seconds": 1.3,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000_k22/run_test_kernels",
+      "seconds": 8.5,
       "passed": 1,
       "failed": 0,
       "skipped": 0,
@@ -69,19 +71,21 @@
       "grid": "1100",
       "label": "",
       "env": {
-        "LYRA_KERNEL_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/kernels_1100_detail.json"
+        "LYRA_KERNEL_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/kernels_1100_detail.json",
+        "LYRA_ROWS": "2",
+        "LYRA_COLS": "2"
       },
       "tests": [
         {
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.159
+          "seconds": 0.229
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1100/run_test_kernels",
-      "seconds": 6.9,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1100_k22/run_test_kernels",
+      "seconds": 8.5,
       "passed": 1,
       "failed": 0,
       "skipped": 0,
@@ -123,19 +127,21 @@
       "grid": "1110",
       "label": "",
       "env": {
-        "LYRA_KERNEL_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/kernels_1110_detail.json"
+        "LYRA_KERNEL_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/kernels_1110_detail.json",
+        "LYRA_ROWS": "2",
+        "LYRA_COLS": "2"
       },
       "tests": [
         {
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.246
+          "seconds": 0.245
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1110/run_test_kernels",
-      "seconds": 7.4,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1110_k22/run_test_kernels",
+      "seconds": 7.6,
       "passed": 1,
       "failed": 0,
       "skipped": 0,
@@ -253,19 +259,21 @@
       "grid": "1111",
       "label": "",
       "env": {
-        "LYRA_KERNEL_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/kernels_1111_detail.json"
+        "LYRA_KERNEL_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/kernels_1111_detail.json",
+        "LYRA_ROWS": "2",
+        "LYRA_COLS": "2"
       },
       "tests": [
         {
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.345
+          "seconds": 0.308
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_kernels",
-      "seconds": 1.4,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_k22/run_test_kernels",
+      "seconds": 8.8,
       "passed": 1,
       "failed": 0,
       "skipped": 0,

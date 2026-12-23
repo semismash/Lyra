@@ -1,9 +1,9 @@
 {
   "suite": "monitors",
   "meta": {
-    "date": "2026-12-22T19:45:13+05:30",
-    "commit": "314ce02",
-    "dirty": false,
+    "date": "2026-12-23T13:48:34+05:30",
+    "commit": "a97102c",
+    "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
     "python": "3.14.7",
@@ -12,29 +12,29 @@
   "runs": [
     {
       "module": "test_monitors",
-      "grid": "1111",
+      "grid": "11111111",
       "label": "",
       "env": {
-        "LYRA_N": "40",
-        "LYRA_MON_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/monitors_1111_detail.json"
+        "LYRA_N": "150",
+        "LYRA_MON_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/monitors_11111111_detail.json"
       },
       "tests": [
         {
           "name": "test_invariants_random",
           "status": "pass",
           "detail": "",
-          "seconds": 1.011
+          "seconds": 11.473
         },
         {
           "name": "test_invariants_paused",
           "status": "pass",
           "detail": "",
-          "seconds": 0.827
+          "seconds": 6.063
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_mon/run_test_monitors",
-      "seconds": 8.7,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111_mon/run_test_monitors",
+      "seconds": 25.0,
       "passed": 2,
       "failed": 0,
       "skipped": 0,
@@ -42,12 +42,12 @@
         "random": {
           "test": "random",
           "counts": {
-            "cycles": 18167,
-            "run_low_cycles": 199,
-            "exec_cycles": 358,
-            "cfg_we": 133,
-            "sw_en": 63,
-            "out_set": 44,
+            "cycles": 91929,
+            "run_low_cycles": 749,
+            "exec_cycles": 2253,
+            "cfg_we": 632,
+            "sw_en": 320,
+            "out_set": 238,
             "pc_back_steps": 0
           },
           "violations": 0,
@@ -56,13 +56,13 @@
         "paused": {
           "test": "paused",
           "counts": {
-            "cycles": 16920,
-            "run_low_cycles": 1423,
-            "exec_cycles": 401,
-            "cfg_we": 143,
-            "sw_en": 79,
-            "out_set": 68,
-            "pc_back_steps": 5
+            "cycles": 86092,
+            "run_low_cycles": 5332,
+            "exec_cycles": 2140,
+            "cfg_we": 561,
+            "sw_en": 318,
+            "out_set": 249,
+            "pc_back_steps": 34
           },
           "violations": 0,
           "first": []
@@ -71,29 +71,29 @@
     },
     {
       "module": "test_monitors",
-      "grid": "0110",
+      "grid": "01100110",
       "label": "",
       "env": {
-        "LYRA_N": "40",
-        "LYRA_MON_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/monitors_0110_detail.json"
+        "LYRA_N": "150",
+        "LYRA_MON_REPORT": "/mnt/c/ExecutionEngine/Lyra/results/verification/monitors_01100110_detail.json"
       },
       "tests": [
         {
           "name": "test_invariants_random",
           "status": "pass",
           "detail": "",
-          "seconds": 1.125
+          "seconds": 6.578
         },
         {
           "name": "test_invariants_paused",
           "status": "pass",
           "detail": "",
-          "seconds": 0.986
+          "seconds": 4.869
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_mon/run_test_monitors",
-      "seconds": 8.4,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110_mon/run_test_monitors",
+      "seconds": 21.6,
       "passed": 2,
       "failed": 0,
       "skipped": 0,
@@ -101,12 +101,12 @@
         "random": {
           "test": "random",
           "counts": {
-            "cycles": 20391,
-            "run_low_cycles": 199,
-            "exec_cycles": 421,
-            "cfg_we": 127,
-            "sw_en": 84,
-            "out_set": 59,
+            "cycles": 78211,
+            "run_low_cycles": 749,
+            "exec_cycles": 1779,
+            "cfg_we": 509,
+            "sw_en": 250,
+            "out_set": 205,
             "pc_back_steps": 0
           },
           "violations": 0,
@@ -115,13 +115,13 @@
         "paused": {
           "test": "paused",
           "counts": {
-            "cycles": 20603,
-            "run_low_cycles": 1628,
-            "exec_cycles": 426,
-            "cfg_we": 148,
-            "sw_en": 85,
-            "out_set": 69,
-            "pc_back_steps": 7
+            "cycles": 83455,
+            "run_low_cycles": 5437,
+            "exec_cycles": 2092,
+            "cfg_we": 598,
+            "sw_en": 326,
+            "out_set": 236,
+            "pc_back_steps": 31
           },
           "violations": 0,
           "first": []

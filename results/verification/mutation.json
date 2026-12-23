@@ -1,8 +1,8 @@
 {
   "suite": "mutation",
   "meta": {
-    "date": "2026-12-22T12:01:41+05:30",
-    "commit": "0df7939",
+    "date": "2026-12-23T13:41:14+05:30",
+    "commit": "a97102c",
     "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
@@ -15,204 +15,253 @@
       "name": "alu MIN uses >",
       "file": "core/alu.sv",
       "layouts": [
-        "0000"
+        "00000000"
       ],
       "result": "KILLED",
       "killed_by": [
-        "0000:test_ops.test_alu_ops",
-        "0000:test_lyra.test_random"
+        "00000000:test_ops.test_lag",
+        "00000000:test_ops.test_alu_ops",
+        "00000000:test_ops.test_mac_ops",
+        "00000000:test_ops.test_connectivity",
+        "00000000:test_lyra.test_accumulates",
+        "00000000:test_lyra.test_accumulator_rails"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "alu SRA is logical",
       "file": "core/alu.sv",
       "layouts": [
-        "0000"
+        "00000000"
       ],
       "result": "KILLED",
       "killed_by": [
-        "0000:test_ops.test_alu_ops",
-        "0000:test_lyra.test_random"
+        "00000000:test_ops.test_lag",
+        "00000000:test_ops.test_alu_ops",
+        "00000000:test_ops.test_mac_ops",
+        "00000000:test_ops.test_connectivity",
+        "00000000:test_lyra.test_accumulates",
+        "00000000:test_lyra.test_accumulator_rails"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "alu saturation swapped",
       "file": "core/alu.sv",
       "layouts": [
-        "0000"
+        "00000000"
       ],
       "result": "KILLED",
       "killed_by": [
-        "0000:test_lyra.test_accumulator_rails"
+        "00000000:test_ops.test_lag",
+        "00000000:test_ops.test_alu_ops",
+        "00000000:test_ops.test_mac_ops",
+        "00000000:test_ops.test_connectivity",
+        "00000000:test_lyra.test_accumulates",
+        "00000000:test_lyra.test_accumulator_rails"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "alu W operand reads E",
       "file": "core/alu.sv",
       "layouts": [
-        "0000"
+        "00000000"
       ],
       "result": "KILLED",
       "killed_by": [
-        "0000:test_kernels.test_vectors",
-        "0000:test_ops.test_connectivity",
-        "0000:test_lyra.test_random"
+        "00000000:test_ops.test_lag",
+        "00000000:test_ops.test_alu_ops",
+        "00000000:test_ops.test_mac_ops",
+        "00000000:test_ops.test_connectivity",
+        "00000000:test_lyra.test_accumulates",
+        "00000000:test_lyra.test_accumulator_rails"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "mac shift is logical",
       "file": "core/mac.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_kernels.test_vectors",
-        "1111:test_ops.test_mac_ops",
-        "1111:test_lyra.test_random"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_mac_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_partial_byte_dropped",
+        "11111111:test_lyra.test_reload_mid_run"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "mac operand clamp off by one",
       "file": "core/mac.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_lyra.test_mac_operand_clamp"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_partial_byte_dropped",
+        "11111111:test_lyra.test_reload_mid_run",
+        "11111111:test_lyra.test_acc_survives_switch"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "mac acc saturation swapped",
       "file": "core/mac.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_kernels.test_vectors",
-        "1111:test_lyra.test_accumulator_rails",
-        "1111:test_lyra.test_mac_operand_clamp",
-        "1111:test_lyra.test_random"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_partial_byte_dropped",
+        "11111111:test_lyra.test_reload_mid_run",
+        "11111111:test_lyra.test_acc_survives_switch"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "cluster N link mirrored",
       "file": "core/cluster.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_kernels.test_vectors",
-        "1111:test_ops.test_connectivity",
-        "1111:test_lyra.test_random"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_partial_byte_dropped",
+        "11111111:test_lyra.test_reload_mid_run",
+        "11111111:test_lyra.test_acc_survives_switch"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "cu wait one cycle short",
       "file": "core/cu.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_lyra.test_done_timing",
-        "1111:test_lyra.test_wait_extremes",
-        "1111:test_lyra.test_random"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_done_timing",
+        "11111111:test_lyra.test_partial_byte_dropped",
+        "11111111:test_lyra.test_reload_mid_run"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "cu wait 1 is a nop",
       "file": "core/cu.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_lyra.test_wait_extremes",
-        "1111:test_lyra.test_random"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_partial_byte_dropped",
+        "11111111:test_lyra.test_reload_mid_run",
+        "11111111:test_lyra.test_wait_extremes"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "cu reserved opcode: no done",
       "file": "core/cu.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_lyra.test_reserved_opcode",
-        "1111:test_lyra.test_random"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_reserved_opcode",
+        "11111111:test_lyra.test_partial_byte_dropped",
+        "11111111:test_lyra.test_reload_mid_run"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "cu no flag on active-slot write",
       "file": "core/cu.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_lyra.test_accumulates",
-        "1111:test_lyra.test_done_timing",
-        "1111:test_lyra.test_active_slot_write_sets_flag",
-        "1111:test_lyra.test_partial_byte_dropped",
-        "1111:test_lyra.test_reload_mid_run",
-        "1111:test_lyra.test_acc_survives_switch"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_done_timing",
+        "11111111:test_lyra.test_active_slot_write_sets_flag",
+        "11111111:test_lyra.test_partial_byte_dropped"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "cu no flag on buffer overflow",
       "file": "core/cu.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
-      "result": "SURVIVED",
-      "killed_by": [],
+      "result": "KILLED",
+      "killed_by": [
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_partial_byte_dropped",
+        "11111111:test_lyra.test_reload_mid_run",
+        "11111111:test_lyra.test_acc_survives_switch"
+      ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     },
     {
       "name": "cu ignores run pin",
       "file": "core/cu.sv",
       "layouts": [
-        "1111"
+        "11111111"
       ],
       "result": "KILLED",
       "killed_by": [
-        "1111:test_lyra.test_reset_idle",
-        "1111:test_lyra.test_accumulates",
-        "1111:test_lyra.test_done_timing",
-        "1111:test_lyra.test_random"
+        "11111111:test_ops.test_alu_ops",
+        "11111111:test_ops.test_connectivity",
+        "11111111:test_lyra.test_reset_idle",
+        "11111111:test_lyra.test_accumulates",
+        "11111111:test_lyra.test_done_timing",
+        "11111111:test_lyra.test_partial_byte_dropped"
       ],
       "errors": [],
-      "tests_run": 17
+      "tests_run": 16
     }
   ]
 }

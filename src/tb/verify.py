@@ -50,7 +50,13 @@ REPO = SRC.parent
 RTL = SRC / "rtl"
 SCRIPTS = SRC / "scripts"
 TOP = "lyra_top"
-LAYOUTS = ["1111", "0000", "0110", "1010"]          # PE 3 first, 1 = MAC: all MAC, all ALU, two mixed layouts
+DEF_ROWS, DEF_COLS = 2, 4                           # the default build of lyra.sv
+DEF_N = DEF_ROWS * DEF_COLS
+MAC, ALU = "1" * DEF_N, "0" * DEF_N                 # PE 0 last, 1 = MAC: all MAC, all ALU
+MIX_A, MIX_B = ("10" * DEF_N)[:DEF_N], ("0110" * DEF_N)[:DEF_N]   # two mixed layouts
+LAYOUTS = [MAC, ALU, MIX_B, MIX_A]
+KERNEL_BUILD = {"defines": {"LYRA_ROWS": 2, "LYRA_COLS": 2}}      # the kernel vectors exist for the 2x2 array only
+KERNEL_ENV = {"LYRA_ROWS": 2, "LYRA_COLS": 2}
 DEFAULT_OUT = REPO / "results" / "verification"
 DEFAULT_REPORT = REPO / "docs" / "verification_results.md"
 DEFAULT_SEEDS = "101,202,303,404,505,606"
@@ -190,7 +196,7 @@ def suite_kernels(a) -> list:
     for g in grids:
         rep = a.out / f"kernels_{g}_detail.json"
         rep.unlink(missing_ok=True)
-        rec = run_module(g, "test_kernels", {"LYRA_KERNEL_REPORT": rep})
+        rec = run_module(g, "test_kernels", {"LYRA_KERNEL_REPORT": rep, **KERNEL_ENV}, tag="_k22", bld=KERNEL_BUILD)
         if rep.exists():
             rec["detail"] = json.loads(rep.read_text())
             rep.unlink()
@@ -211,20 +217,20 @@ def suite_random(a) -> list:
 
 # (name, file under rtl/, old text, new text, layouts to run)
 MUTANTS = [
-    ("alu MIN uses >",             "core/alu.sv",     "(a < b) ? a : b",                           "(a > b) ? a : b",                           ["0000"]),
-    ("alu SRA is logical",         "core/alu.sv",     "a >>> b[SRA_W-1:0]",                        "a >> b[SRA_W-1:0]",                         ["0000"]),
-    ("alu saturation swapped",     "core/alu.sv",     "sum[DATA_W] ? DATA_MIN : DATA_MAX",         "sum[DATA_W] ? DATA_MAX : DATA_MIN",         ["0000"]),
-    ("alu W operand reads E",      "core/alu.sv",     "SRC_W: a = w_in;",                          "SRC_W: a = e_in;",                          ["0000"]),
-    ("mac shift is logical",       "core/mac.sv",     "prod >>> cfg.shift_v",                      "prod >> cfg.shift_v",                       ["1111"]),
-    ("mac operand clamp off by one", "core/mac.sv",   "else if (a[DATA_W-1] && !(&a[DATA_W-2 : IN_W-1]))", "else if (a[DATA_W-1] && !(&a[DATA_W-3 : IN_W-1]))", ["1111"]),
-    ("mac acc saturation swapped", "core/mac.sv",     "sum[DATA_W] ? DATA_MIN : DATA_MAX",         "sum[DATA_W] ? DATA_MAX : DATA_MIN",         ["1111"]),
-    ("cluster N link mirrored",    "core/cluster.sv", "assign n_wire = pe_out[r-1][c];",           "assign n_wire = pe_out[r-1][C-1-c];",       ["1111"]),
-    ("cu wait one cycle short",    "core/cu.sv",      "(wait_buf <= WAIT_W'(1))",                  "(wait_buf <= WAIT_W'(0))",                  ["1111"]),
-    ("cu wait 1 is a nop",         "core/cu.sv",      "(wait_val != '0);",                         "(wait_val > WAIT_W'(1));",                  ["1111"]),
-    ("cu reserved opcode: no done", "core/cu.sv",     "if ((exec && opcode == OPC_END) || exec_rsvd) done_q", "if ((exec && opcode == OPC_END)) done_q", ["1111"]),
-    ("cu no flag on active-slot write", "core/cu.sv", "exec_rsvd || ovf || active_slot_write || cl_err)", "exec_rsvd || ovf || cl_err)",                ["1111"]),   # [scaled] cl_err
-    ("cu no flag on buffer overflow", "core/cu.sv",   "exec_rsvd || ovf || active_slot_write || cl_err)", "exec_rsvd || active_slot_write || cl_err)",    ["1111"]),   # [scaled] cl_err
-    ("cu ignores run pin",         "core/cu.sv",      "assign pc_en     = run && !done_q",         "assign pc_en     = !done_q",                ["1111"]),
+    ("alu MIN uses >",             "core/alu.sv",     "(a < b) ? a : b",                           "(a > b) ? a : b",                           [ALU]),
+    ("alu SRA is logical",         "core/alu.sv",     "a >>> b[SRA_W-1:0]",                        "a >> b[SRA_W-1:0]",                         [ALU]),
+    ("alu saturation swapped",     "core/alu.sv",     "sum[DATA_W] ? DATA_MIN : DATA_MAX",         "sum[DATA_W] ? DATA_MAX : DATA_MIN",         [ALU]),
+    ("alu W operand reads E",      "core/alu.sv",     "SRC_W: a = w_in;",                          "SRC_W: a = e_in;",                          [ALU]),
+    ("mac shift is logical",       "core/mac.sv",     "prod >>> cfg.shift_v",                      "prod >> cfg.shift_v",                       [MAC]),
+    ("mac operand clamp off by one", "core/mac.sv",   "else if (a[DATA_W-1] && !(&a[DATA_W-2 : IN_W-1]))", "else if (a[DATA_W-1] && !(&a[DATA_W-3 : IN_W-1]))", [MAC]),
+    ("mac acc saturation swapped", "core/mac.sv",     "sum[DATA_W] ? DATA_MIN : DATA_MAX",         "sum[DATA_W] ? DATA_MAX : DATA_MIN",         [MAC]),
+    ("cluster N link mirrored",    "core/cluster.sv", "assign n_wire = pe_out[r-1][c];",           "assign n_wire = pe_out[r-1][C-1-c];",       [MAC]),
+    ("cu wait one cycle short",    "core/cu.sv",      "(wait_buf <= WAIT_W'(1))",                  "(wait_buf <= WAIT_W'(0))",                  [MAC]),
+    ("cu wait 1 is a nop",         "core/cu.sv",      "(wait_val != '0);",                         "(wait_val > WAIT_W'(1));",                  [MAC]),
+    ("cu reserved opcode: no done", "core/cu.sv",     "if ((exec && opcode == OPC_END) || exec_rsvd) done_q", "if ((exec && opcode == OPC_END)) done_q", [MAC]),
+    ("cu no flag on active-slot write", "core/cu.sv", "exec_rsvd || ovf || active_slot_write || cl_err)", "exec_rsvd || ovf || cl_err)",                [MAC]),   # [scaled] cl_err
+    ("cu no flag on buffer overflow", "core/cu.sv",   "exec_rsvd || ovf || active_slot_write || cl_err)", "exec_rsvd || active_slot_write || cl_err)",    [MAC]),   # [scaled] cl_err
+    ("cu ignores run pin",         "core/cu.sv",      "assign pc_en     = run && !done_q",         "assign pc_en     = !done_q",                [MAC]),
 ]
 
 
@@ -475,9 +481,9 @@ def suite_boundary(a) -> list:
 def suite_alusweep(a) -> list:
     runs = []
     if not a.quick:
-        for g in ("0000", "1111"):
+        for g in (ALU, MAC):
             runs.append(run_module(g, "test_ops", {"LYRA_OPS_FULL": 1}, label="(full: every constant)"))
-    for g in ("0000", "0110"):
+    for g in (ALU, MIX_B):
         runs.append(run_module(g, "test_wide", {"LYRA_WIDE_SET": "quick" if a.quick else "full"}))
     save(a.out, "alusweep", runs)
     return runs
@@ -486,7 +492,7 @@ def suite_alusweep(a) -> list:
 def suite_monitors(a) -> list:
     runs = []
     a.out.mkdir(parents=True, exist_ok=True)
-    for g in ("1111", "0110"):
+    for g in (MAC, MIX_B):
         rep = a.out / f"monitors_{g}_detail.json"
         rec = run_module(g, "test_monitors", {"LYRA_N": a.n or (40 if a.quick else 150), "LYRA_MON_REPORT": rep},
                          tag="_mon", bld={"bargs": ["--public-flat-rw"]})
@@ -503,7 +509,7 @@ def suite_monitors(a) -> list:
 
 def suite_randinit(a) -> list:
     runs = []
-    for g in ("1111", "0110"):
+    for g in (MAC, MIX_B):
         for s in (1, 2, 3):
             runs.append(run_module(g, "test_lyra", {"LYRA_RANDINIT": 1, "LYRA_N": a.n or (30 if a.quick else 100), "LYRA_SEED": 1000 + s},
                                    tag="_rand", bld={"bargs": ["--x-initial", "unique", "--x-assign", "unique"]},
@@ -519,10 +525,11 @@ def suite_macro(a) -> list:
     runs = []
     for tag, bargs in (("_macro", ["--timing", "-CFLAGS", "-fcoroutines"]), ("_macro2", ["--timing"])):
         bld = {"flops": False, "defines": {"FUNCTIONAL": 1}, "extra_sources": macro, "bargs": bargs}
-        first = run_module("1111", "test_lyra", {"LYRA_N": a.n or (30 if a.quick else 100)}, tag=tag, bld=bld, label="(SRAM model)")
+        first = run_module(MAC, "test_lyra", {"LYRA_N": a.n or (30 if a.quick else 100)}, tag=tag, bld=bld, label="(SRAM model)")
         if first["error"] and "Command failed" in first["error"] and tag == "_macro":
             continue                                    # the build failed: try the next flag set
-        runs = [first, run_module("1111", "test_kernels", {}, tag=tag, bld=bld, label="(SRAM model)")]
+        kbld = {**bld, "defines": {**bld["defines"], **KERNEL_BUILD["defines"]}}
+        runs = [first, run_module("1111", "test_kernels", KERNEL_ENV, tag=tag + "_k22", bld=kbld, label="(SRAM model, 2x2)")]
         break
     else:
         runs = [first]

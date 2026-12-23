@@ -1,8 +1,8 @@
 {
   "suite": "regress",
   "meta": {
-    "date": "2026-12-22T11:45:57+05:30",
-    "commit": "0df7939",
+    "date": "2026-12-23T13:29:17+05:30",
+    "commit": "a97102c",
     "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
@@ -12,7 +12,7 @@
   "runs": [
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "11111111",
       "label": "",
       "env": {
         "LYRA_N": "200"
@@ -28,79 +28,79 @@
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.009
+          "seconds": 0.027
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.219
+          "seconds": 0.421
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.007
         },
         {
           "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.005
         },
         {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.012
+          "seconds": 0.028
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.007
+          "seconds": 0.01
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.432
+          "seconds": 0.64
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.008
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.143
+          "seconds": 0.367
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.042
+          "seconds": 0.053
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 2.806
+          "seconds": 3.899
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra",
-      "seconds": 12.5,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111/run_test_lyra",
+      "seconds": 16.8,
       "passed": 12,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "0000",
+      "grid": "00000000",
       "label": "",
       "env": {
         "LYRA_N": "200"
@@ -110,61 +110,61 @@
           "name": "test_reset_idle",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.005
         },
         {
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.009
+          "seconds": 0.042
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.197
+          "seconds": 0.465
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.008
         },
         {
           "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.003
         },
         {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.012
+          "seconds": 0.016
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.005
+          "seconds": 0.013
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.372
+          "seconds": 0.859
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.005
+          "seconds": 0.012
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.121
+          "seconds": 0.546
         },
         {
           "name": "test_mac_operand_clamp",
@@ -176,19 +176,19 @@
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 2.287
+          "seconds": 5.64
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra",
-      "seconds": 11.1,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_lyra",
+      "seconds": 20.6,
       "passed": 12,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "0110",
+      "grid": "01100110",
       "label": "",
       "env": {
         "LYRA_N": "200"
@@ -204,79 +204,79 @@
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.013
+          "seconds": 0.024
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.218
+          "seconds": 0.382
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.008
         },
         {
           "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.006
         },
         {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.011
+          "seconds": 0.029
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.015
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.398
+          "seconds": 0.693
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.005
+          "seconds": 0.014
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.133
+          "seconds": 0.438
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.038
+          "seconds": 0.089
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 2.509
+          "seconds": 4.519
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra",
-      "seconds": 11.5,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110/run_test_lyra",
+      "seconds": 16.7,
       "passed": 12,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "1010",
+      "grid": "10101010",
       "label": "",
       "env": {
         "LYRA_N": "200"
@@ -292,72 +292,72 @@
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.012
+          "seconds": 0.025
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.214
+          "seconds": 0.289
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.005
         },
         {
           "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.005
         },
         {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.013
+          "seconds": 0.019
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.008
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.414
+          "seconds": 0.57
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.01
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.133
+          "seconds": 0.37
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.04
+          "seconds": 0.057
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 2.737
+          "seconds": 3.899
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra",
-      "seconds": 11.4,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010/run_test_lyra",
+      "seconds": 13.9,
       "passed": 12,
       "failed": 0,
       "skipped": 0

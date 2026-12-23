@@ -41,7 +41,7 @@ package lyra;
     `ifdef LYRA_COLS
     parameter int COLS = `LYRA_COLS;
     `else
-    parameter int COLS = 2;
+    parameter int COLS = 4;
     `endif
     // ------------------------------------------
 

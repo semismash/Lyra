@@ -1,8 +1,8 @@
 {
   "suite": "random",
   "meta": {
-    "date": "2026-12-22T11:58:58+05:30",
-    "commit": "0df7939",
+    "date": "2026-12-23T13:38:14+05:30",
+    "commit": "a97102c",
     "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
@@ -12,7 +12,421 @@
   "runs": [
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "11111111",
+      "label": "seed 101, n=2000",
+      "env": {
+        "LYRA_SEED": "101",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 5 (seed 101): RTL differs from the model at cycle 267 of 286\n    cycle   261  pins ui=246 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   262  pins ui=  7 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   263  pins ui= 97 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   264  pins ui=139 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   265  pins ui= 3",
+          "seconds": 0.136
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111/run_test_lyra_test_randomseed_101_n_2000",
+      "seconds": 0.9,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "11111111",
+      "label": "seed 202, n=2000",
+      "env": {
+        "LYRA_SEED": "202",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 4 (seed 202): RTL differs from the model at cycle 307 of 995\n    cycle   301  pins ui= 70 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   302  pins ui=176 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   303  pins ui=101 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   304  pins ui= 41 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   305  pins ui=22",
+          "seconds": 0.118
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111/run_test_lyra_test_randomseed_202_n_2000",
+      "seconds": 0.9,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "11111111",
+      "label": "seed 303, n=2000",
+      "env": {
+        "LYRA_SEED": "303",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 30 (seed 303): RTL differs from the model at cycle 808 of 909\n    cycle   802  pins ui=241 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   803  pins ui=147 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   804  pins ui= 50 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   805  pins ui= 70 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   806  pins ui= ",
+          "seconds": 0.63
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111/run_test_lyra_test_randomseed_303_n_2000",
+      "seconds": 1.4,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "11111111",
+      "label": "seed 404, n=2000",
+      "env": {
+        "LYRA_SEED": "404",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 1 (seed 404): RTL differs from the model at cycle 170 of 978\n    cycle   164  pins ui=211 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   165  pins ui=245 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   166  pins ui= 48 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   167  pins ui=157 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   168  pins ui=25",
+          "seconds": 0.046
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111/run_test_lyra_test_randomseed_404_n_2000",
+      "seconds": 0.9,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "11111111",
+      "label": "seed 505, n=2000",
+      "env": {
+        "LYRA_SEED": "505",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 35 (seed 505): RTL differs from the model at cycle 1029 of 1142\n    cycle  1023  pins ui=253 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle  1024  pins ui=105 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle  1025  pins ui=190 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle  1026  pins ui=114 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle  1027  pins ui",
+          "seconds": 0.808
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111/run_test_lyra_test_randomseed_505_n_2000",
+      "seconds": 1.6,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "11111111",
+      "label": "seed 606, n=2000",
+      "env": {
+        "LYRA_SEED": "606",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 5 (seed 606): RTL differs from the model at cycle 595 of 670\n    cycle   589  pins ui= 27 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   590  pins ui=  8 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   591  pins ui= 39 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   592  pins ui= 19 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   593  pins ui=16",
+          "seconds": 0.151
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111/run_test_lyra_test_randomseed_606_n_2000",
+      "seconds": 1.0,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "00000000",
+      "label": "seed 101, n=2000",
+      "env": {
+        "LYRA_SEED": "101",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 1 (seed 101): RTL differs from the model at cycle 232 of 503\n    cycle   226  pins ui= 73 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   227  pins ui=210 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   228  pins ui=182 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   229  pins ui= 40 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   230  pins ui= 6",
+          "seconds": 0.059
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_lyra_test_randomseed_101_n_2000",
+      "seconds": 0.9,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "00000000",
+      "label": "seed 202, n=2000",
+      "env": {
+        "LYRA_SEED": "202",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 4 (seed 202): RTL differs from the model at cycle 307 of 995\n    cycle   301  pins ui= 70 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   302  pins ui=176 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   303  pins ui=101 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   304  pins ui= 41 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   305  pins ui=22",
+          "seconds": 0.119
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_lyra_test_randomseed_202_n_2000",
+      "seconds": 1.0,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "00000000",
+      "label": "seed 303, n=2000",
+      "env": {
+        "LYRA_SEED": "303",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 1 (seed 303): RTL differs from the model at cycle 957 of 1347\n    cycle   951  pins ui=140 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   952  pins ui= 72 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   953  pins ui=238 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   954  pins ui=  2 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   955  pins ui=1",
+          "seconds": 0.062
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_lyra_test_randomseed_303_n_2000",
+      "seconds": 0.9,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "00000000",
+      "label": "seed 404, n=2000",
+      "env": {
+        "LYRA_SEED": "404",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 5 (seed 404): RTL differs from the model at cycle 850 of 1069\n    cycle   844  pins ui=193 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   845  pins ui=149 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   846  pins ui= 26 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   847  pins ui= 51 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   848  pins ui=1",
+          "seconds": 0.111
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_lyra_test_randomseed_404_n_2000",
+      "seconds": 0.8,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "00000000",
+      "label": "seed 505, n=2000",
+      "env": {
+        "LYRA_SEED": "505",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 1 (seed 505): RTL differs from the model at cycle 611 of 884\n    cycle   605  pins ui=134 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   606  pins ui=243 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   607  pins ui=224 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   608  pins ui= 43 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   609  pins ui= 2",
+          "seconds": 0.039
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_lyra_test_randomseed_505_n_2000",
+      "seconds": 0.8,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "00000000",
+      "label": "seed 606, n=2000",
+      "env": {
+        "LYRA_SEED": "606",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 5 (seed 606): RTL differs from the model at cycle 595 of 670\n    cycle   589  pins ui= 27 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   590  pins ui=  8 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   591  pins ui= 39 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   592  pins ui= 19 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   593  pins ui=16",
+          "seconds": 0.139
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_lyra_test_randomseed_606_n_2000",
+      "seconds": 0.9,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "seed 101, n=2000",
+      "env": {
+        "LYRA_SEED": "101",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 9 (seed 101): RTL differs from the model at cycle 443 of 448\n    cycle   437  pins ui=237 cfg_en=0 cfg_in=0  expected Outs(uo_out=2, done=0, flag=1)  rtl Outs(uo_out=2, done=0, flag=1)\n    cycle   438  pins ui=165 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   439  pins ui=111 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   440  pins ui= 29 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   441  pins ui=19",
+          "seconds": 0.166
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110/run_test_lyra_test_randomseed_101_n_2000",
+      "seconds": 0.9,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "seed 202, n=2000",
+      "env": {
+        "LYRA_SEED": "202",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 19 (seed 202): RTL differs from the model at cycle 647 of 932\n    cycle   641  pins ui= 75 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   642  pins ui= 66 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   643  pins ui= 72 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   644  pins ui=208 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   645  pins ui=1",
+          "seconds": 0.398
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110/run_test_lyra_test_randomseed_202_n_2000",
+      "seconds": 1.2,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "seed 303, n=2000",
+      "env": {
+        "LYRA_SEED": "303",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 1 (seed 303): RTL differs from the model at cycle 957 of 1347\n    cycle   951  pins ui=140 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   952  pins ui= 72 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   953  pins ui=238 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   954  pins ui=  2 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   955  pins ui=1",
+          "seconds": 0.068
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110/run_test_lyra_test_randomseed_303_n_2000",
+      "seconds": 0.8,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "seed 404, n=2000",
+      "env": {
+        "LYRA_SEED": "404",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 1 (seed 404): RTL differs from the model at cycle 170 of 978\n    cycle   164  pins ui=211 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   165  pins ui=245 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   166  pins ui= 48 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   167  pins ui=157 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   168  pins ui=25",
+          "seconds": 0.039
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110/run_test_lyra_test_randomseed_404_n_2000",
+      "seconds": 0.8,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "seed 505, n=2000",
+      "env": {
+        "LYRA_SEED": "505",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 37 (seed 505): RTL differs from the model at cycle 835 of 841\n    cycle   829  pins ui=142 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   830  pins ui=196 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   831  pins ui=218 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   832  pins ui= 79 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   833  pins ui=1",
+          "seconds": 0.849
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110/run_test_lyra_test_randomseed_505_n_2000",
+      "seconds": 1.7,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "seed 606, n=2000",
+      "env": {
+        "LYRA_SEED": "606",
+        "LYRA_N": "2000"
+      },
+      "tests": [
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 11 (seed 606): RTL differs from the model at cycle 641 of 660\n    cycle   635  pins ui=150 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   636  pins ui= 73 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   637  pins ui=163 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   638  pins ui=113 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   639  pins ui=1",
+          "seconds": 0.229
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110/run_test_lyra_test_randomseed_606_n_2000",
+      "seconds": 1.3,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "10101010",
       "label": "seed 101, n=2000",
       "env": {
         "LYRA_SEED": "101",
@@ -23,19 +437,19 @@
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 27.659
+          "seconds": 50.966
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_101_n_2000",
-      "seconds": 28.9,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010/run_test_lyra_test_randomseed_101_n_2000",
+      "seconds": 51.7,
       "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "10101010",
       "label": "seed 202, n=2000",
       "env": {
         "LYRA_SEED": "202",
@@ -46,19 +460,19 @@
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 26.617
+          "seconds": 43.503
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_202_n_2000",
-      "seconds": 27.2,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010/run_test_lyra_test_randomseed_202_n_2000",
+      "seconds": 44.3,
       "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "10101010",
       "label": "seed 303, n=2000",
       "env": {
         "LYRA_SEED": "303",
@@ -69,19 +483,19 @@
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 27.893
+          "seconds": 51.826
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_303_n_2000",
-      "seconds": 28.4,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010/run_test_lyra_test_randomseed_303_n_2000",
+      "seconds": 52.5,
       "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "10101010",
       "label": "seed 404, n=2000",
       "env": {
         "LYRA_SEED": "404",
@@ -92,19 +506,19 @@
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 27.74
+          "seconds": 49.532
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_404_n_2000",
-      "seconds": 28.2,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010/run_test_lyra_test_randomseed_404_n_2000",
+      "seconds": 50.6,
       "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "10101010",
       "label": "seed 505, n=2000",
       "env": {
         "LYRA_SEED": "505",
@@ -115,19 +529,19 @@
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 27.76
+          "seconds": 39.738
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_505_n_2000",
-      "seconds": 28.4,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010/run_test_lyra_test_randomseed_505_n_2000",
+      "seconds": 40.6,
       "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "10101010",
       "label": "seed 606, n=2000",
       "env": {
         "LYRA_SEED": "606",
@@ -138,426 +552,12 @@
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 27.099
+          "seconds": 40.346
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111/run_test_lyra_test_randomseed_606_n_2000",
-      "seconds": 27.7,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0000",
-      "label": "seed 101, n=2000",
-      "env": {
-        "LYRA_SEED": "101",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 24.531
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_101_n_2000",
-      "seconds": 25.8,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0000",
-      "label": "seed 202, n=2000",
-      "env": {
-        "LYRA_SEED": "202",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 23.569
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_202_n_2000",
-      "seconds": 24.1,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0000",
-      "label": "seed 303, n=2000",
-      "env": {
-        "LYRA_SEED": "303",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 23.844
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_303_n_2000",
-      "seconds": 24.3,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0000",
-      "label": "seed 404, n=2000",
-      "env": {
-        "LYRA_SEED": "404",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 23.922
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_404_n_2000",
-      "seconds": 24.4,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0000",
-      "label": "seed 505, n=2000",
-      "env": {
-        "LYRA_SEED": "505",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 23.91
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_505_n_2000",
-      "seconds": 24.5,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0000",
-      "label": "seed 606, n=2000",
-      "env": {
-        "LYRA_SEED": "606",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 24.961
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_lyra_test_randomseed_606_n_2000",
-      "seconds": 25.8,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0110",
-      "label": "seed 101, n=2000",
-      "env": {
-        "LYRA_SEED": "101",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 26.19
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_101_n_2000",
-      "seconds": 27.2,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0110",
-      "label": "seed 202, n=2000",
-      "env": {
-        "LYRA_SEED": "202",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 26.214
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_202_n_2000",
-      "seconds": 26.6,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0110",
-      "label": "seed 303, n=2000",
-      "env": {
-        "LYRA_SEED": "303",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 26.488
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_303_n_2000",
-      "seconds": 27.0,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0110",
-      "label": "seed 404, n=2000",
-      "env": {
-        "LYRA_SEED": "404",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 25.968
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_404_n_2000",
-      "seconds": 26.4,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0110",
-      "label": "seed 505, n=2000",
-      "env": {
-        "LYRA_SEED": "505",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 25.888
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_505_n_2000",
-      "seconds": 26.3,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0110",
-      "label": "seed 606, n=2000",
-      "env": {
-        "LYRA_SEED": "606",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 25.323
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_lyra_test_randomseed_606_n_2000",
-      "seconds": 25.7,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "1010",
-      "label": "seed 101, n=2000",
-      "env": {
-        "LYRA_SEED": "101",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 25.839
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_101_n_2000",
-      "seconds": 26.7,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "1010",
-      "label": "seed 202, n=2000",
-      "env": {
-        "LYRA_SEED": "202",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 27.663
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_202_n_2000",
-      "seconds": 28.3,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "1010",
-      "label": "seed 303, n=2000",
-      "env": {
-        "LYRA_SEED": "303",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 26.73
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_303_n_2000",
-      "seconds": 27.3,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "1010",
-      "label": "seed 404, n=2000",
-      "env": {
-        "LYRA_SEED": "404",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 26.023
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_404_n_2000",
-      "seconds": 26.5,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "1010",
-      "label": "seed 505, n=2000",
-      "env": {
-        "LYRA_SEED": "505",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 26.331
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_505_n_2000",
-      "seconds": 26.8,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "1010",
-      "label": "seed 606, n=2000",
-      "env": {
-        "LYRA_SEED": "606",
-        "LYRA_N": "2000"
-      },
-      "tests": [
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 26.067
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010/run_test_lyra_test_randomseed_606_n_2000",
-      "seconds": 26.6,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010/run_test_lyra_test_randomseed_606_n_2000",
+      "seconds": 41.2,
       "passed": 1,
       "failed": 0,
       "skipped": 0

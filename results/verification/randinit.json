@@ -1,9 +1,9 @@
 {
   "suite": "randinit",
   "meta": {
-    "date": "2026-12-22T19:45:37+05:30",
-    "commit": "314ce02",
-    "dirty": false,
+    "date": "2026-12-23T13:49:14+05:30",
+    "commit": "a97102c",
+    "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
     "python": "3.14.7",
@@ -12,11 +12,11 @@
   "runs": [
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "11111111",
       "label": "random init 1",
       "env": {
         "LYRA_RANDINIT": "1",
-        "LYRA_N": "30",
+        "LYRA_N": "100",
         "LYRA_SEED": "1001"
       },
       "tests": [
@@ -24,359 +24,89 @@
           "name": "test_reset_idle",
           "status": "pass",
           "detail": "",
-          "seconds": 0.065
+          "seconds": 0.078
         },
         {
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.009
+          "seconds": 0.024
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.219
+          "seconds": 0.35
         },
         {
           "name": "test_active_slot_write_sets_flag",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.004
-        },
-        {
-          "name": "test_reserved_opcode",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.003
-        },
-        {
-          "name": "test_partial_byte_dropped",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.012
-        },
-        {
-          "name": "test_reload_mid_run",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.006
-        },
-        {
-          "name": "test_wait_extremes",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.421
-        },
-        {
-          "name": "test_acc_survives_switch",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.006
-        },
-        {
-          "name": "test_accumulator_rails",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.135
-        },
-        {
-          "name": "test_mac_operand_clamp",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.039
-        },
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.387
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_rand/run_test_lyrarandom_init_1",
-      "seconds": 7.9,
-      "passed": 12,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "1111",
-      "label": "random init 2",
-      "env": {
-        "LYRA_RANDINIT": "1",
-        "LYRA_N": "30",
-        "LYRA_SEED": "1002"
-      },
-      "tests": [
-        {
-          "name": "test_reset_idle",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.064
-        },
-        {
-          "name": "test_accumulates",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.009
-        },
-        {
-          "name": "test_done_timing",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.22
-        },
-        {
-          "name": "test_active_slot_write_sets_flag",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.004
-        },
-        {
-          "name": "test_reserved_opcode",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.003
-        },
-        {
-          "name": "test_partial_byte_dropped",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.012
-        },
-        {
-          "name": "test_reload_mid_run",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.006
-        },
-        {
-          "name": "test_wait_extremes",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.409
-        },
-        {
-          "name": "test_acc_survives_switch",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.006
-        },
-        {
-          "name": "test_accumulator_rails",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.138
-        },
-        {
-          "name": "test_mac_operand_clamp",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.038
-        },
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.403
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_rand/run_test_lyrarandom_init_2",
-      "seconds": 1.9,
-      "passed": 12,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "1111",
-      "label": "random init 3",
-      "env": {
-        "LYRA_RANDINIT": "1",
-        "LYRA_N": "30",
-        "LYRA_SEED": "1003"
-      },
-      "tests": [
-        {
-          "name": "test_reset_idle",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.063
-        },
-        {
-          "name": "test_accumulates",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.01
-        },
-        {
-          "name": "test_done_timing",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.221
-        },
-        {
-          "name": "test_active_slot_write_sets_flag",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.004
-        },
-        {
-          "name": "test_reserved_opcode",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.003
-        },
-        {
-          "name": "test_partial_byte_dropped",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.012
-        },
-        {
-          "name": "test_reload_mid_run",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.006
-        },
-        {
-          "name": "test_wait_extremes",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.414
-        },
-        {
-          "name": "test_acc_survives_switch",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.005
-        },
-        {
-          "name": "test_accumulator_rails",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.139
-        },
-        {
-          "name": "test_mac_operand_clamp",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.039
-        },
-        {
-          "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.348
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_rand/run_test_lyrarandom_init_3",
-      "seconds": 1.9,
-      "passed": 12,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0110",
-      "label": "random init 1",
-      "env": {
-        "LYRA_RANDINIT": "1",
-        "LYRA_N": "30",
-        "LYRA_SEED": "1001"
-      },
-      "tests": [
-        {
-          "name": "test_reset_idle",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.064
-        },
-        {
-          "name": "test_accumulates",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.009
-        },
-        {
-          "name": "test_done_timing",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.217
-        },
-        {
-          "name": "test_active_slot_write_sets_flag",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.004
-        },
-        {
-          "name": "test_reserved_opcode",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.003
-        },
-        {
-          "name": "test_partial_byte_dropped",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.012
-        },
-        {
-          "name": "test_reload_mid_run",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.006
-        },
-        {
-          "name": "test_wait_extremes",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.409
-        },
-        {
-          "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
           "seconds": 0.007
         },
         {
+          "name": "test_reserved_opcode",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.004
+        },
+        {
+          "name": "test_partial_byte_dropped",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.016
+        },
+        {
+          "name": "test_reload_mid_run",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.011
+        },
+        {
+          "name": "test_wait_extremes",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.773
+        },
+        {
+          "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.012
+        },
+        {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.138
+          "seconds": 0.467
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.043
+          "seconds": 0.057
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 0.386
+          "seconds": 2.08
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_rand/run_test_lyrarandom_init_1",
-      "seconds": 8.2,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111_rand/run_test_lyrarandom_init_1",
+      "seconds": 13.3,
       "passed": 12,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "0110",
+      "grid": "11111111",
       "label": "random init 2",
       "env": {
         "LYRA_RANDINIT": "1",
-        "LYRA_N": "30",
+        "LYRA_N": "100",
         "LYRA_SEED": "1002"
       },
       "tests": [
@@ -384,89 +114,89 @@
           "name": "test_reset_idle",
           "status": "pass",
           "detail": "",
-          "seconds": 0.059
+          "seconds": 0.1
         },
         {
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.009
+          "seconds": 0.028
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.218
+          "seconds": 0.349
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.005
         },
         {
           "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.003
         },
         {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.012
+          "seconds": 0.017
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.01
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.407
+          "seconds": 0.649
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.008
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.137
+          "seconds": 0.394
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.037
+          "seconds": 0.054
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 0.335
+          "seconds": 2.086
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_rand/run_test_lyrarandom_init_2",
-      "seconds": 1.9,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111_rand/run_test_lyrarandom_init_2",
+      "seconds": 4.5,
       "passed": 12,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "0110",
+      "grid": "11111111",
       "label": "random init 3",
       "env": {
         "LYRA_RANDINIT": "1",
-        "LYRA_N": "30",
+        "LYRA_N": "100",
         "LYRA_SEED": "1003"
       },
       "tests": [
@@ -474,78 +204,348 @@
           "name": "test_reset_idle",
           "status": "pass",
           "detail": "",
-          "seconds": 0.06
+          "seconds": 0.074
         },
         {
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.009
+          "seconds": 0.025
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.21
+          "seconds": 0.3
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.005
         },
         {
           "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.003
         },
         {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.012
+          "seconds": 0.017
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.008
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.403
+          "seconds": 0.588
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.009
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.136
+          "seconds": 0.443
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.04
+          "seconds": 0.054
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 0.386
+          "seconds": 1.505
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_rand/run_test_lyrarandom_init_3",
-      "seconds": 2.1,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111_rand/run_test_lyrarandom_init_3",
+      "seconds": 3.5,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "random init 1",
+      "env": {
+        "LYRA_RANDINIT": "1",
+        "LYRA_N": "100",
+        "LYRA_SEED": "1001"
+      },
+      "tests": [
+        {
+          "name": "test_reset_idle",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.072
+        },
+        {
+          "name": "test_accumulates",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.025
+        },
+        {
+          "name": "test_done_timing",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.295
+        },
+        {
+          "name": "test_active_slot_write_sets_flag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.005
+        },
+        {
+          "name": "test_reserved_opcode",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_partial_byte_dropped",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.018
+        },
+        {
+          "name": "test_reload_mid_run",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.009
+        },
+        {
+          "name": "test_wait_extremes",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.546
+        },
+        {
+          "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.009
+        },
+        {
+          "name": "test_accumulator_rails",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.362
+        },
+        {
+          "name": "test_mac_operand_clamp",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.055
+        },
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 2.023
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110_rand/run_test_lyrarandom_init_1",
+      "seconds": 10.7,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "random init 2",
+      "env": {
+        "LYRA_RANDINIT": "1",
+        "LYRA_N": "100",
+        "LYRA_SEED": "1002"
+      },
+      "tests": [
+        {
+          "name": "test_reset_idle",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.07
+        },
+        {
+          "name": "test_accumulates",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.023
+        },
+        {
+          "name": "test_done_timing",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.3
+        },
+        {
+          "name": "test_active_slot_write_sets_flag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.005
+        },
+        {
+          "name": "test_reserved_opcode",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_partial_byte_dropped",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.017
+        },
+        {
+          "name": "test_reload_mid_run",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.009
+        },
+        {
+          "name": "test_wait_extremes",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.569
+        },
+        {
+          "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.01
+        },
+        {
+          "name": "test_accumulator_rails",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.368
+        },
+        {
+          "name": "test_mac_operand_clamp",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.055
+        },
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 1.815
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110_rand/run_test_lyrarandom_init_2",
+      "seconds": 3.8,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "random init 3",
+      "env": {
+        "LYRA_RANDINIT": "1",
+        "LYRA_N": "100",
+        "LYRA_SEED": "1003"
+      },
+      "tests": [
+        {
+          "name": "test_reset_idle",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.073
+        },
+        {
+          "name": "test_accumulates",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.028
+        },
+        {
+          "name": "test_done_timing",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.294
+        },
+        {
+          "name": "test_active_slot_write_sets_flag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.005
+        },
+        {
+          "name": "test_reserved_opcode",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.003
+        },
+        {
+          "name": "test_partial_byte_dropped",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.016
+        },
+        {
+          "name": "test_reload_mid_run",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.009
+        },
+        {
+          "name": "test_wait_extremes",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.552
+        },
+        {
+          "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.008
+        },
+        {
+          "name": "test_accumulator_rails",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.372
+        },
+        {
+          "name": "test_mac_operand_clamp",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.052
+        },
+        {
+          "name": "test_random",
+          "status": "pass",
+          "detail": "",
+          "seconds": 1.876
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110_rand/run_test_lyrarandom_init_3",
+      "seconds": 3.8,
       "passed": 12,
       "failed": 0,
       "skipped": 0

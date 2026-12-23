@@ -1,9 +1,9 @@
 {
   "suite": "alusweep",
   "meta": {
-    "date": "2026-12-22T19:44:55+05:30",
-    "commit": "314ce02",
-    "dirty": false,
+    "date": "2026-12-23T13:47:46+05:30",
+    "commit": "a97102c",
+    "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
     "python": "3.14.7",
@@ -11,45 +11,125 @@
   },
   "runs": [
     {
+      "module": "test_ops",
+      "grid": "00000000",
+      "label": "(full: every constant)",
+      "env": {
+        "LYRA_OPS_FULL": "1"
+      },
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.03
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 119.21
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.0
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.252
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_ops_full_every_constant_",
+      "seconds": 120.3,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "11111111",
+      "label": "(full: every constant)",
+      "env": {
+        "LYRA_OPS_FULL": "1"
+      },
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.028
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.0
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "pass",
+          "detail": "",
+          "seconds": 242.06
+        },
+        {
+          "name": "test_connectivity",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.235
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111/run_test_ops_full_every_constant_",
+      "seconds": 243.3,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
       "module": "test_wide",
-      "grid": "0000",
+      "grid": "00000000",
       "label": "",
       "env": {
-        "LYRA_WIDE_SET": "quick"
+        "LYRA_WIDE_SET": "full"
       },
       "tests": [
         {
           "name": "test_wide_alu",
           "status": "pass",
           "detail": "",
-          "seconds": 0.72
+          "seconds": 0.0
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000/run_test_wide",
-      "seconds": 1.4,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000/run_test_wide",
+      "seconds": 0.8,
       "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_wide",
-      "grid": "0110",
+      "grid": "01100110",
       "label": "",
       "env": {
-        "LYRA_WIDE_SET": "quick"
+        "LYRA_WIDE_SET": "full"
       },
       "tests": [
         {
           "name": "test_wide_alu",
           "status": "pass",
           "detail": "",
-          "seconds": 0.704
+          "seconds": 0.0
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110/run_test_wide",
-      "seconds": 1.4,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110/run_test_wide",
+      "seconds": 0.6,
       "passed": 1,
       "failed": 0,
       "skipped": 0

@@ -37,7 +37,7 @@ def _env(name: str, default: int) -> int:
     return int(os.environ.get(name, default))
 
 
-P = Params(rows=_env("LYRA_ROWS", 2), cols=_env("LYRA_COLS", 2), n_slots=_env("LYRA_NSLOTS", 2),
+P = Params(rows=_env("LYRA_ROWS", 2), cols=_env("LYRA_COLS", 4), n_slots=_env("LYRA_NSLOTS", 2),
            data_w=_env("LYRA_DATAW", 16), sample_edge_only=bool(_env("LYRA_EDGE", 0)), mem_aw=_env("LYRA_MEMAW", 8))
 RANDINIT = _env("LYRA_RANDINIT", 0) == 1
 GM = os.environ.get("LYRA_GRID_MAC", "1" * P.n_pe)

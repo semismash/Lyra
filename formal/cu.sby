@@ -18,8 +18,8 @@ prove_noasw: depth 40
 smtbmc
 
 [script]
-normal: read_slang -j 1 --top cu_formal lyra.sv cu.sv cu_formal.sv
-noasw: read_slang -j 1 --top cu_formal -G NOASW=1 lyra.sv cu.sv cu_formal.sv
+normal: read_slang -j 1 -D LYRA_ROWS=2 -D LYRA_COLS=2 --top cu_formal lyra.sv cu.sv cu_formal.sv
+noasw: read_slang -j 1 -D LYRA_ROWS=2 -D LYRA_COLS=2 --top cu_formal -G NOASW=1 lyra.sv cu.sv cu_formal.sv
 prep -top cu_formal
 
 [files]

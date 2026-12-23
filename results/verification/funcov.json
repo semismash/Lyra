@@ -1,8 +1,8 @@
 {
   "suite": "funcov",
   "meta": {
-    "date": "2026-12-22T11:46:42+05:30",
-    "commit": "0df7939",
+    "date": "2026-12-23T13:30:40+05:30",
+    "commit": "a97102c",
     "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
@@ -15,141 +15,146 @@
   "table": {
     "instruction": {
       "distinct": 6,
-      "total": 359630,
+      "total": 361045,
       "never_exercised": [],
       "counts": {
         "End": 48000,
-        "LdCtx": 124568,
-        "Out": 53068,
-        "Reserved": 9348,
-        "Switch": 62185,
-        "Wait": 62461
+        "LdCtx": 125114,
+        "Out": 53458,
+        "Reserved": 9672,
+        "Switch": 62359,
+        "Wait": 62442
       }
     },
     "alu_op": {
       "distinct": 8,
-      "total": 62161,
+      "total": 62082,
       "never_exercised": [],
       "counts": {
-        "ADD": 7639,
-        "AND": 7790,
-        "MAX": 7833,
-        "MIN": 7891,
-        "OR": 7808,
-        "SRA": 8017,
-        "SUB": 7667,
-        "XOR": 7516
+        "ADD": 7779,
+        "AND": 7766,
+        "MAX": 7872,
+        "MIN": 7832,
+        "OR": 7685,
+        "SRA": 7895,
+        "SUB": 7785,
+        "XOR": 7468
       }
     },
     "mac_shift": {
       "distinct": 8,
-      "total": 62407,
+      "total": 63032,
       "never_exercised": [],
       "counts": {
-        "0": 7814,
-        "1": 7795,
-        "2": 7909,
-        "3": 7824,
-        "4": 7560,
-        "5": 7696,
-        "6": 7816,
-        "7": 7993
+        "0": 7865,
+        "1": 7873,
+        "2": 7927,
+        "3": 7863,
+        "4": 7767,
+        "5": 7881,
+        "6": 7857,
+        "7": 7999
       }
     },
     "sel_a": {
       "distinct": 8,
-      "total": 124568,
+      "total": 125114,
       "never_exercised": [],
       "counts": {
-        "CONST": 15730,
-        "E": 15542,
-        "N": 15581,
-        "S": 15667,
-        "SAMPLE": 15346,
-        "SELF": 15598,
-        "W": 15518,
-        "ZERO": 15586
+        "CONST": 15585,
+        "E": 15661,
+        "N": 15541,
+        "S": 15393,
+        "SAMPLE": 15778,
+        "SELF": 15845,
+        "W": 15532,
+        "ZERO": 15779
       }
     },
     "sel_b": {
       "distinct": 8,
-      "total": 124568,
+      "total": 125114,
       "never_exercised": [],
       "counts": {
-        "CONST": 15662,
-        "E": 15526,
-        "N": 15347,
-        "S": 15595,
-        "SAMPLE": 15459,
-        "SELF": 15928,
-        "W": 15494,
-        "ZERO": 15557
+        "CONST": 15500,
+        "E": 15635,
+        "N": 15602,
+        "S": 15540,
+        "SAMPLE": 15775,
+        "SELF": 15870,
+        "W": 15459,
+        "ZERO": 15733
       }
     },
     "sel_c": {
       "distinct": 8,
-      "total": 62407,
+      "total": 63032,
       "never_exercised": [],
       "counts": {
-        "CONST": 7836,
-        "E": 7771,
-        "N": 7873,
-        "S": 7781,
-        "SAMPLE": 7863,
-        "SELF": 7782,
-        "W": 7797,
-        "ZERO": 7704
+        "CONST": 7834,
+        "E": 7828,
+        "N": 7815,
+        "S": 7995,
+        "SAMPLE": 7956,
+        "SELF": 7890,
+        "W": 7763,
+        "ZERO": 7951
       }
     },
     "ldctx_slot": {
       "distinct": 2,
-      "total": 124568,
+      "total": 125114,
       "never_exercised": [],
       "counts": {
-        "0": 62386,
-        "1": 62182
+        "0": 62651,
+        "1": 62463
       }
     },
     "ldctx_pe": {
-      "distinct": 4,
-      "total": 124568,
+      "distinct": 8,
+      "total": 125114,
       "never_exercised": [],
       "counts": {
-        "0": 31052,
-        "1": 31224,
-        "2": 31477,
-        "3": 30815
+        "0": 15648,
+        "1": 15712,
+        "2": 15961,
+        "3": 15640,
+        "4": 15558,
+        "5": 15700,
+        "6": 15615,
+        "7": 15280
       }
     },
     "switch_vector": {
-      "distinct": 16,
-      "total": 62185,
+      "distinct": 256,
+      "total": 62359,
       "never_exercised": [],
       "counts": {}
     },
     "wait": {
       "distinct": 8,
-      "total": 62461,
+      "total": 62442,
       "never_exercised": [],
       "counts": {
-        "0": 7755,
-        "1": 7820,
-        "2": 7793,
-        "20": 7889,
-        "3": 7708,
-        "40": 7913,
-        "5": 7839,
-        "9": 7744
+        "0": 7792,
+        "1": 7967,
+        "2": 7702,
+        "20": 7851,
+        "3": 7844,
+        "40": 7852,
+        "5": 7693,
+        "9": 7741
       }
     },
     "reserved_opcode": {
-      "distinct": 3,
-      "total": 9348,
-      "never_exercised": [],
+      "distinct": 2,
+      "total": 9672,
+      "never_exercised": [
+        "5"
+      ],
       "counts": {
-        "5": 3178,
-        "6": 3113,
-        "7": 3057
+        "6": 4825,
+        "7": 4847
       }
     }
   }

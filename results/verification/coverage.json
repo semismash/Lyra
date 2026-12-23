@@ -1,8 +1,8 @@
 {
   "suite": "coverage",
   "meta": {
-    "date": "2026-12-22T11:48:17+05:30",
-    "commit": "0df7939",
+    "date": "2026-12-23T13:33:13+05:30",
+    "commit": "a97102c",
     "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
@@ -12,7 +12,7 @@
   "runs": [
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "11111111",
       "label": "(coverage)",
       "env": {
         "LYRA_N": "200"
@@ -26,21 +26,21 @@
         },
         {
           "name": "test_accumulates",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.015
+          "status": "fail",
+          "detail": "accumulate PE0: RTL differs from the model at cycle 61 of 80\n    cycle    55  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    56  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    57  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    58  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    59  pins ui=  1 cfg_en=0 cfg_i",
+          "seconds": 0.004
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.255
+          "seconds": 0.382
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.006
         },
         {
           "name": "test_reserved_opcode",
@@ -50,57 +50,57 @@
         },
         {
           "name": "test_partial_byte_dropped",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.014
+          "status": "fail",
+          "detail": "load cut after 79 bits: RTL differs from the model at cycle 95 of 121\n    cycle    89  pins ui= 17 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    90  pins ui= 17 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle    91  pins ui= 17 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle    92  pins ui= 17 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle    93  pins ui= 17 cfg_e",
+          "seconds": 0.006
         },
         {
           "name": "test_reload_mid_run",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.007
+          "status": "fail",
+          "detail": "reload mid run: RTL differs from the model at cycle 61 of 234\n    cycle    55  pins ui= 26 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    56  pins ui= 80 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    57  pins ui= 57 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    58  pins ui=190 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    59  pins ui=240 cfg_en=0 cfg_",
+          "seconds": 0.011
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.474
+          "seconds": 0.711
         },
         {
           "name": "test_acc_survives_switch",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.007
+          "status": "fail",
+          "detail": "acc survives switch: RTL differs from the model at cycle 93 of 220\n    cycle    87  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    88  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    89  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    90  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    91  pins ui=  1 cfg_en=0",
+          "seconds": 0.011
         },
         {
           "name": "test_accumulator_rails",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.155
+          "status": "fail",
+          "detail": "rails PE0: RTL differs from the model at cycle 61 of 1350\n    cycle    55  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    56  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    57  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    58  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    59  pins ui=127 cfg_en=0 cfg_in=0",
+          "seconds": 0.055
         },
         {
           "name": "test_mac_operand_clamp",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.046
+          "status": "fail",
+          "detail": "mac operand clamp, sample 129: RTL differs from the model at cycle 93 of 782\n    cycle    87  pins ui=129 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    88  pins ui=129 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    89  pins ui=129 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    90  pins ui=129 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    91  pins ui=12",
+          "seconds": 0.033
         },
         {
           "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 2.973
+          "status": "fail",
+          "detail": "random scenario 40 (seed 44038511): RTL differs from the model at cycle 988 of 1076\n    cycle   982  pins ui=  3 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   983  pins ui=146 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   984  pins ui=101 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   985  pins ui=177 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   986  pin",
+          "seconds": 0.947
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_cov/run_test_lyra_coverage_",
-      "seconds": 15.6,
-      "passed": 12,
-      "failed": 0,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111_cov/run_test_lyra_coverage_",
+      "seconds": 13.5,
+      "passed": 5,
+      "failed": 7,
       "skipped": 0
     },
     {
       "module": "test_ops",
-      "grid": "1111",
+      "grid": "11111111",
       "label": "(coverage)",
       "env": {},
       "tests": [
@@ -108,37 +108,37 @@
           "name": "test_lag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.015
+          "seconds": 0.034
         },
         {
           "name": "test_alu_ops",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.0
+          "status": "fail",
+          "detail": "ALU PE0 ADD const -128: 255 wrong outputs; first (index, sample, expected, got): [(1, -127, 128, 129), (2, -126, 128, 130), (3, -125, 128, 131)]\nassert not [(1, -127, 128, 129), (2, -126, 128, 130), (3, -125, 128, 131), (4, -124, 128, 132), (5, -123, 128, 133), (6, -122, 128, 134), ...]",
+          "seconds": 0.009
         },
         {
           "name": "test_mac_ops",
           "status": "pass",
           "detail": "",
-          "seconds": 6.197
+          "seconds": 10.277
         },
         {
           "name": "test_connectivity",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.065
+          "status": "fail",
+          "detail": "PE0 reading S: expected 91, got [11, 11, 11, 11, 11, 11]\nassert False\n +  where False = all(<generator object test_connectivity.<locals>.<genexpr> at 0x7950fb3d9210>)",
+          "seconds": 0.034
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_cov/run_test_ops_coverage_",
-      "seconds": 7.0,
-      "passed": 4,
-      "failed": 0,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111_cov/run_test_ops_coverage_",
+      "seconds": 11.3,
+      "passed": 2,
+      "failed": 2,
       "skipped": 0
     },
     {
       "module": "test_kernels",
-      "grid": "1111",
+      "grid": "11111111",
       "label": "(coverage)",
       "env": {},
       "tests": [
@@ -146,19 +146,19 @@
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.223
+          "seconds": 0.094
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_cov/run_test_kernels_coverage_",
-      "seconds": 0.8,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111_cov/run_test_kernels_coverage_",
+      "seconds": 1.5,
       "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "0000",
+      "grid": "00000000",
       "label": "(coverage)",
       "env": {
         "LYRA_N": "200"
@@ -168,269 +168,269 @@
           "name": "test_reset_idle",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.008
         },
         {
           "name": "test_accumulates",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.012
+          "status": "fail",
+          "detail": "accumulate PE1: RTL differs from the model at cycle 61 of 80\n    cycle    55  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    56  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    57  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    58  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    59  pins ui=  1 cfg_en=0 cfg_i",
+          "seconds": 0.025
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.214
+          "seconds": 0.607
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.009
         },
         {
           "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
-          "seconds": 0.003
+          "seconds": 0.006
         },
         {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.012
+          "seconds": 0.037
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.009
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.406
+          "seconds": 1.174
         },
         {
           "name": "test_acc_survives_switch",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.015
+        },
+        {
+          "name": "test_accumulator_rails",
+          "status": "fail",
+          "detail": "rails PE1: RTL differs from the model at cycle 61 of 1350\n    cycle    55  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    56  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    57  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    58  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    59  pins ui=127 cfg_en=0 cfg_in=0",
+          "seconds": 0.14
+        },
+        {
+          "name": "test_mac_operand_clamp",
+          "status": "fail",
+          "detail": "mac operand clamp, sample 129: RTL differs from the model at cycle 97 of 782\n    cycle    91  pins ui=129 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    92  pins ui=129 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle    93  pins ui=129 cfg_en=0 cfg_in=0  expected Outs(uo_out=129, done=0, flag=1)  rtl Outs(uo_out=129, done=0, flag=1)\n    cycle    94  pins ui=129 cfg_en=0 cfg_in=0  expected Outs(uo_out=128, done=0, flag=1)  rtl Outs(uo_out=128, done=0, flag=1)\n    cycle    95  pi",
+          "seconds": 0.039
+        },
+        {
+          "name": "test_random",
+          "status": "fail",
+          "detail": "random scenario 1 (seed 703427613): RTL differs from the model at cycle 428 of 873\n    cycle   422  pins ui= 58 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   423  pins ui=191 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   424  pins ui=171 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   425  pins ui=149 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   426  pins",
+          "seconds": 0.125
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000_cov/run_test_lyra_coverage_",
+      "seconds": 20.6,
+      "passed": 8,
+      "failed": 4,
+      "skipped": 0
+    },
+    {
+      "module": "test_ops",
+      "grid": "00000000",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_lag",
+          "status": "fail",
+          "detail": "PE1: uo_out never equals the sample at a fixed lag of 0..5 clocks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nassert set()",
+          "seconds": 0.012
+        },
+        {
+          "name": "test_alu_ops",
+          "status": "fail",
+          "detail": "PE1: uo_out never equals the sample at a fixed lag of 0..5 clocks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nassert set()",
+          "seconds": 0.012
+        },
+        {
+          "name": "test_mac_ops",
+          "status": "fail",
+          "detail": "PE1: uo_out never equals the sample at a fixed lag of 0..5 clocks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nassert set()",
+          "seconds": 0.024
+        },
+        {
+          "name": "test_connectivity",
+          "status": "fail",
+          "detail": "PE1: uo_out never equals the sample at a fixed lag of 0..5 clocks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nassert set()",
+          "seconds": 0.023
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000_cov/run_test_ops_coverage_",
+      "seconds": 1.6,
+      "passed": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    {
+      "module": "test_kernels",
+      "grid": "00000000",
+      "label": "(coverage)",
+      "env": {},
+      "tests": [
+        {
+          "name": "test_vectors",
+          "status": "pass",
+          "detail": "",
+          "seconds": 0.143
+        }
+      ],
+      "error": null,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_00000000_cov/run_test_kernels_coverage_",
+      "seconds": 1.6,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_lyra",
+      "grid": "01100110",
+      "label": "(coverage)",
+      "env": {
+        "LYRA_N": "200"
+      },
+      "tests": [
+        {
+          "name": "test_reset_idle",
           "status": "pass",
           "detail": "",
           "seconds": 0.005
         },
         {
-          "name": "test_accumulator_rails",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.13
+          "name": "test_accumulates",
+          "status": "fail",
+          "detail": "accumulate PE2: RTL differs from the model at cycle 70 of 88\n    cycle    64  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    65  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    66  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    67  pins ui=  1 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    68  pins ui=  1 cfg_en=0 cfg_i",
+          "seconds": 0.014
         },
         {
-          "name": "test_mac_operand_clamp",
+          "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.0
+          "seconds": 0.393
         },
         {
-          "name": "test_random",
+          "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 2.763
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000_cov/run_test_lyra_coverage_",
-      "seconds": 15.2,
-      "passed": 12,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_ops",
-      "grid": "0000",
-      "label": "(coverage)",
-      "env": {},
-      "tests": [
-        {
-          "name": "test_lag",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.011
+          "seconds": 0.006
         },
         {
-          "name": "test_alu_ops",
-          "status": "pass",
-          "detail": "",
-          "seconds": 4.716
-        },
-        {
-          "name": "test_mac_ops",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.0
-        },
-        {
-          "name": "test_connectivity",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.057
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000_cov/run_test_ops_coverage_",
-      "seconds": 5.5,
-      "passed": 4,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_kernels",
-      "grid": "0000",
-      "label": "(coverage)",
-      "env": {},
-      "tests": [
-        {
-          "name": "test_vectors",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.071
-        }
-      ],
-      "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0000_cov/run_test_kernels_coverage_",
-      "seconds": 0.8,
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "module": "test_lyra",
-      "grid": "0110",
-      "label": "(coverage)",
-      "env": {
-        "LYRA_N": "200"
-      },
-      "tests": [
-        {
-          "name": "test_reset_idle",
+          "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
           "seconds": 0.003
         },
         {
-          "name": "test_accumulates",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.013
-        },
-        {
-          "name": "test_done_timing",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.236
-        },
-        {
-          "name": "test_active_slot_write_sets_flag",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.004
-        },
-        {
-          "name": "test_reserved_opcode",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.004
-        },
-        {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.013
+          "seconds": 0.02
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.012
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.453
+          "seconds": 0.67
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.009
         },
         {
           "name": "test_accumulator_rails",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.148
+          "status": "fail",
+          "detail": "rails PE2: RTL differs from the model at cycle 70 of 1358\n    cycle    64  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    65  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    66  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    67  pins ui=127 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle    68  pins ui=127 cfg_en=0 cfg_in=0",
+          "seconds": 0.156
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.042
+          "seconds": 0.073
         },
         {
           "name": "test_random",
-          "status": "pass",
-          "detail": "",
-          "seconds": 2.942
+          "status": "fail",
+          "detail": "random scenario 0 (seed 570709716): RTL differs from the model at cycle 114 of 744\n    cycle   108  pins ui= 19 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   109  pins ui=167 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   110  pins ui= 83 cfg_en=0 cfg_in=0  expected Outs(uo_out=0, done=0, flag=0)  rtl Outs(uo_out=0, done=0, flag=0)\n    cycle   111  pins ui=105 cfg_en=1 cfg_in=1  expected Outs(uo_out=0, done=0, flag=1)  rtl Outs(uo_out=0, done=0, flag=1)\n    cycle   112  pins",
+          "seconds": 0.037
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_cov/run_test_lyra_coverage_",
-      "seconds": 15.7,
-      "passed": 12,
-      "failed": 0,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110_cov/run_test_lyra_coverage_",
+      "seconds": 40.4,
+      "passed": 9,
+      "failed": 3,
       "skipped": 0
     },
     {
       "module": "test_ops",
-      "grid": "0110",
+      "grid": "01100110",
       "label": "(coverage)",
       "env": {},
       "tests": [
         {
           "name": "test_lag",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.012
+          "status": "fail",
+          "detail": "PE3: uo_out never equals the sample at a fixed lag of 0..5 clocks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nassert set()",
+          "seconds": 0.02
         },
         {
           "name": "test_alu_ops",
-          "status": "pass",
-          "detail": "",
-          "seconds": 2.585
+          "status": "fail",
+          "detail": "PE3: uo_out never equals the sample at a fixed lag of 0..5 clocks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nassert set()",
+          "seconds": 0.018
         },
         {
           "name": "test_mac_ops",
-          "status": "pass",
-          "detail": "",
-          "seconds": 3.017
+          "status": "fail",
+          "detail": "PE3: uo_out never equals the sample at a fixed lag of 0..5 clocks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nassert set()",
+          "seconds": 0.015
         },
         {
           "name": "test_connectivity",
-          "status": "pass",
-          "detail": "",
-          "seconds": 0.065
+          "status": "fail",
+          "detail": "PE3: uo_out never equals the sample at a fixed lag of 0..5 clocks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nassert set()",
+          "seconds": 0.015
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_cov/run_test_ops_coverage_",
-      "seconds": 6.6,
-      "passed": 4,
-      "failed": 0,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110_cov/run_test_ops_coverage_",
+      "seconds": 1.2,
+      "passed": 0,
+      "failed": 4,
       "skipped": 0
     },
     {
       "module": "test_kernels",
-      "grid": "0110",
+      "grid": "01100110",
       "label": "(coverage)",
       "env": {},
       "tests": [
@@ -438,19 +438,19 @@
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.149
+          "seconds": 0.147
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_0110_cov/run_test_kernels_coverage_",
-      "seconds": 0.7,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_01100110_cov/run_test_kernels_coverage_",
+      "seconds": 1.2,
       "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_lyra",
-      "grid": "1010",
+      "grid": "10101010",
       "label": "(coverage)",
       "env": {
         "LYRA_N": "200"
@@ -460,25 +460,25 @@
           "name": "test_reset_idle",
           "status": "pass",
           "detail": "",
-          "seconds": 0.002
+          "seconds": 0.005
         },
         {
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.01
+          "seconds": 0.03
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.246
+          "seconds": 0.343
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.005
         },
         {
           "name": "test_reserved_opcode",
@@ -490,55 +490,55 @@
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.013
+          "seconds": 0.02
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.007
+          "seconds": 0.012
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.463
+          "seconds": 0.664
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.009
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.149
+          "seconds": 0.425
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.043
+          "seconds": 0.063
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 3.256
+          "seconds": 4.514
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010_cov/run_test_lyra_coverage_",
-      "seconds": 16.1,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010_cov/run_test_lyra_coverage_",
+      "seconds": 41.5,
       "passed": 12,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_ops",
-      "grid": "1010",
+      "grid": "10101010",
       "label": "(coverage)",
       "env": {},
       "tests": [
@@ -546,37 +546,37 @@
           "name": "test_lag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.014
+          "seconds": 0.034
         },
         {
           "name": "test_alu_ops",
           "status": "pass",
           "detail": "",
-          "seconds": 2.473
+          "seconds": 6.641
         },
         {
           "name": "test_mac_ops",
           "status": "pass",
           "detail": "",
-          "seconds": 2.927
+          "seconds": 7.619
         },
         {
           "name": "test_connectivity",
           "status": "pass",
           "detail": "",
-          "seconds": 0.067
+          "seconds": 0.296
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010_cov/run_test_ops_coverage_",
-      "seconds": 6.2,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010_cov/run_test_ops_coverage_",
+      "seconds": 15.7,
       "passed": 4,
       "failed": 0,
       "skipped": 0
     },
     {
       "module": "test_kernels",
-      "grid": "1010",
+      "grid": "10101010",
       "label": "(coverage)",
       "env": {},
       "tests": [
@@ -584,12 +584,12 @@
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.107
+          "seconds": 0.144
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1010_cov/run_test_kernels_coverage_",
-      "seconds": 0.8,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_10101010_cov/run_test_kernels_coverage_",
+      "seconds": 1.2,
       "passed": 1,
       "failed": 0,
       "skipped": 0
@@ -597,12 +597,12 @@
   ],
   "summary": [
     {
-      "grid": "1111",
+      "grid": "11111111",
       "dat_files": 3,
       "total": {
-        "hit": 264,
-        "points": 296,
-        "percent": 89.0
+        "hit": 275,
+        "points": 314,
+        "percent": 87.0
       },
       "files": {
         "cluster.sv": {
@@ -621,7 +621,7 @@
           "uncovered_points": 5
         },
         "mac.sv": {
-          "uncovered_points": 3
+          "uncovered_points": 6
         },
         "mem.sv": {
           "uncovered_points": 0
@@ -633,16 +633,16 @@
       "note": ""
     },
     {
-      "grid": "0000",
+      "grid": "00000000",
       "dat_files": 3,
       "total": {
-        "hit": 252,
-        "points": 282,
-        "percent": 89.0
+        "hit": 249,
+        "points": 300,
+        "percent": 83.0
       },
       "files": {
         "alu.sv": {
-          "uncovered_points": 3
+          "uncovered_points": 8
         },
         "cluster.sv": {
           "uncovered_points": 0
@@ -650,8 +650,11 @@
         "core.sv": {
           "uncovered_points": 0
         },
+        "ctx_mem.sv": {
+          "uncovered_points": 0
+        },
         "cu.sv": {
-          "uncovered_points": 1
+          "uncovered_points": 3
         },
         "fill.sv": {
           "uncovered_points": 0
@@ -669,16 +672,16 @@
       "note": ""
     },
     {
-      "grid": "0110",
+      "grid": "01100110",
       "dat_files": 3,
       "total": {
-        "hit": 311,
-        "points": 345,
-        "percent": 90.0
+        "hit": 291,
+        "points": 363,
+        "percent": 80.0
       },
       "files": {
         "alu.sv": {
-          "uncovered_points": 3
+          "uncovered_points": 15
         },
         "cluster.sv": {
           "uncovered_points": 0
@@ -686,8 +689,11 @@
         "core.sv": {
           "uncovered_points": 0
         },
+        "ctx_mem.sv": {
+          "uncovered_points": 0
+        },
         "cu.sv": {
-          "uncovered_points": 1
+          "uncovered_points": 3
         },
         "fill.sv": {
           "uncovered_points": 0
@@ -696,7 +702,7 @@
           "uncovered_points": 5
         },
         "mac.sv": {
-          "uncovered_points": 3
+          "uncovered_points": 9
         },
         "mem.sv": {
           "uncovered_points": 0
@@ -708,11 +714,11 @@
       "note": ""
     },
     {
-      "grid": "1010",
+      "grid": "10101010",
       "dat_files": 3,
       "total": {
-        "hit": 309,
-        "points": 345,
+        "hit": 325,
+        "points": 363,
         "percent": 89.0
       },
       "files": {
@@ -726,7 +732,7 @@
           "uncovered_points": 0
         },
         "cu.sv": {
-          "uncovered_points": 1
+          "uncovered_points": 3
         },
         "fill.sv": {
           "uncovered_points": 0

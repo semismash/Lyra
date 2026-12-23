@@ -1,9 +1,9 @@
 {
   "suite": "macro",
   "meta": {
-    "date": "2026-12-22T19:45:47+05:30",
-    "commit": "314ce02",
-    "dirty": false,
+    "date": "2026-12-23T13:49:34+05:30",
+    "commit": "a97102c",
+    "dirty": true,
     "verilator": "Verilator 5.046 2026-02-28 rev fedora-5.046",
     "cocotb": "2.1.0",
     "python": "3.14.7",
@@ -12,10 +12,10 @@
   "runs": [
     {
       "module": "test_lyra",
-      "grid": "1111",
+      "grid": "11111111",
       "label": "(SRAM model)",
       "env": {
-        "LYRA_N": "30"
+        "LYRA_N": "100"
       },
       "tests": [
         {
@@ -28,72 +28,72 @@
           "name": "test_accumulates",
           "status": "pass",
           "detail": "",
-          "seconds": 0.01
+          "seconds": 0.028
         },
         {
           "name": "test_done_timing",
           "status": "pass",
           "detail": "",
-          "seconds": 0.229
+          "seconds": 0.313
         },
         {
           "name": "test_active_slot_write_sets_flag",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.005
         },
         {
           "name": "test_reserved_opcode",
           "status": "pass",
           "detail": "",
-          "seconds": 0.004
+          "seconds": 0.003
         },
         {
           "name": "test_partial_byte_dropped",
           "status": "pass",
           "detail": "",
-          "seconds": 0.012
+          "seconds": 0.017
         },
         {
           "name": "test_reload_mid_run",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.008
         },
         {
           "name": "test_wait_extremes",
           "status": "pass",
           "detail": "",
-          "seconds": 0.424
+          "seconds": 0.575
         },
         {
           "name": "test_acc_survives_switch",
           "status": "pass",
           "detail": "",
-          "seconds": 0.006
+          "seconds": 0.008
         },
         {
           "name": "test_accumulator_rails",
           "status": "pass",
           "detail": "",
-          "seconds": 0.137
+          "seconds": 0.377
         },
         {
           "name": "test_mac_operand_clamp",
           "status": "pass",
           "detail": "",
-          "seconds": 0.041
+          "seconds": 0.054
         },
         {
           "name": "test_random",
           "status": "pass",
           "detail": "",
-          "seconds": 0.37
+          "seconds": 1.912
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_macro/run_test_lyra_SRAM_model_",
-      "seconds": 8.3,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_11111111_macro/run_test_lyra_SRAM_model_",
+      "seconds": 11.2,
       "passed": 12,
       "failed": 0,
       "skipped": 0
@@ -101,19 +101,22 @@
     {
       "module": "test_kernels",
       "grid": "1111",
-      "label": "(SRAM model)",
-      "env": {},
+      "label": "(SRAM model, 2x2)",
+      "env": {
+        "LYRA_ROWS": "2",
+        "LYRA_COLS": "2"
+      },
       "tests": [
         {
           "name": "test_vectors",
           "status": "pass",
           "detail": "",
-          "seconds": 0.445
+          "seconds": 0.324
         }
       ],
       "error": null,
-      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_macro/run_test_kernels_SRAM_model_",
-      "seconds": 1.1,
+      "test_dir": "/mnt/c/ExecutionEngine/Lyra/src/tb/sim_build_1111_macro_k22/run_test_kernels_SRAM_model_2x2_",
+      "seconds": 8.1,
       "passed": 1,
       "failed": 0,
       "skipped": 0
