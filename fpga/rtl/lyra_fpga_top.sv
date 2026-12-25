@@ -1,7 +1,7 @@
 // lyra_fpga_top - Arty A7-100T: 100 MHz in, MMCM to the chip clock, UART to the host.
 // Chip clock = 100 MHz * 8 / (CLKOUT_DIV8 / 8): CLKOUT_DIV8 = 128 gives 50 MHz, 160 gives 40 MHz, 107 gives about 60 MHz.
 module lyra_fpga_top #(
-    parameter logic [3:0] GRID_MAC  = 4'b1111,
+    parameter logic [lyra::NUM_PES-1:0] GRID_MAC = '1,
     parameter int         CLKOUT_DIV8 = 128,
     parameter int         BAUD      = 1_000_000
 ) (

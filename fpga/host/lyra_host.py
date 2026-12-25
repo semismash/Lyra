@@ -6,8 +6,9 @@
     python fpga/host/lyra_host.py --port COM5 --grid 1111 vectors      # replay src/scripts/vectors/*.json for this layout
     python fpga/host/lyra_host.py --port COM5 --grid 1111 selftest -n 200
     python fpga/host/lyra_host.py --port COM5 --grid 1111 jitter  -n 100
+    python fpga/host/lyra_host.py --port COM5 --rows 4 --cols 4 selftest -n 200
 
---grid must equal the layout the bitstream was built with (PE 3 first, 1 = MAC). On WSL2 use usbipd to pass the USB port through,
+--rows, --cols and --grid must equal what the bitstream was built with (grid: highest PE first, 1 = MAC; default all MAC). On WSL2 use usbipd to pass the USB port through,
 or just run this on Windows (COMx). Results go to results/fpga/<command>.json.
 """
 import argparse
@@ -61,6 +62,9 @@ class Board:
 
     def run(self, prog_bytes: bytes, samples: list[int], gap: int = 4, reset: bool = True) -> dict:
         assert 0 < len(prog_bytes) <= 256 and len(samples) <= 4000
+        end = assemble([End()], P)
+        if reset and prog_bytes != end:     # program memory survives reset: overwrite the old program so it cannot run first
+            self.run(end, [], gap=0)
         hdr = struct.pack("<cHHBB", b"R", len(prog_bytes), len(samples), gap, 1 if reset else 0)
         self._send(hdr + prog_bytes + bytes(s & 0xFF for s in samples))
         if self._read(1) != b"K":
@@ -133,7 +137,11 @@ def cmd_ping(b: Board, a):
 
 
 def cmd_vectors(b: Board, a):
-    files = sorted((REPO / "src" / "scripts" / "vectors").glob("*.json"))
+    folder = {(2, 2): "vectors", (2, 4): "vectors_2x4"}.get((P.rows, P.cols))
+    if folder is None:
+        print(f"no kernel vectors for a {P.rows}x{P.cols} array, use selftest")
+        return
+    files = sorted((REPO / "src" / "scripts" / folder).glob("*.json"))
     rows, lag_fit = [], None
     for f in files:
         v = json.loads(f.read_text())
@@ -192,14 +200,21 @@ def cmd_jitter(b: Board, a):
 
 
 def main():
+    global P
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", required=True)
     ap.add_argument("--baud", type=int, default=1_000_000)
-    ap.add_argument("--grid", default="1111")
+    ap.add_argument("--rows", type=int, default=2)
+    ap.add_argument("--cols", type=int, default=2)
+    ap.add_argument("--grid")
     ap.add_argument("-n", type=int, default=100)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("cmd", choices=["ping", "vectors", "selftest", "jitter"])
     a = ap.parse_args()
+    P = Params(rows=a.rows, cols=a.cols, n_slots=2)
+    a.grid = a.grid or "1" * P.n_pe
+    if len(a.grid) != P.n_pe:
+        ap.error(f"--grid needs {P.n_pe} bits for a {a.rows}x{a.cols} array")
     b = Board(a.port, a.baud)
     {"ping": cmd_ping, "vectors": cmd_vectors, "selftest": cmd_selftest, "jitter": cmd_jitter}[a.cmd](b, a)
 

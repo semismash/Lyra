@@ -13,7 +13,7 @@
 // cap[n] is uo_out in the clock where sample n is on ui_in (same convention as the cocotb tests). The host sees no timing:
 // the program and samples are buffered first, so UART jitter never reaches the chip.
 module lyra_fpga_core #(
-    parameter logic [3:0] GRID_MAC = 4'b1111,
+    parameter logic [lyra::NUM_PES-1:0] GRID_MAC = '1,
     parameter int CLK_HZ = 50_000_000,
     parameter int BAUD   = 1_000_000,
     parameter int TAIL   = 8

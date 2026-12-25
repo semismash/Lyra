@@ -1,10 +1,16 @@
 # Vivado batch build for the Arty A7-100T.
-#   vivado -mode batch -source fpga/build.tcl -tclargs <grid> <width> <div8>
-#     grid   PE layout, PE 3 first, 1 = MAC (default 1111)
+#   vivado -mode batch -source fpga/build.tcl -tclargs <grid> <width> <div8> <rows> <cols>
+#     grid   PE layout, highest PE first, 1 = MAC, one bit per PE (default: all MAC)
 #     width  16 = bit-exact with the chip and the test vectors (default), 32 = LYRA_FPGA wide accumulators
 #     div8   MMCM divide in eighths: 128 = 50 MHz (default), 160 = 40 MHz, 107 = about 60 MHz
+#     rows   PE rows (default 2)
+#     cols   PE columns (default 2)
 # Run it from the repo root. Output: fpga/out/lyra_<grid>_w<width>_<mhz>.bit and reports.
-set grid  [expr {[llength $argv] > 0 ? [lindex $argv 0] : "1111"}]
+set rows  [expr {[llength $argv] > 3 ? [lindex $argv 3] : "2"}]
+set cols  [expr {[llength $argv] > 4 ? [lindex $argv 4] : "2"}]
+set grid  [string repeat 1 [expr {$rows * $cols}]]
+if {[llength $argv] > 0} { set grid [lindex $argv 0] }   ;# not through expr: a leading 0 would read as octal
+if {[string length $grid] != $rows * $cols} { error "grid $grid needs [expr {$rows * $cols}] bits for a ${rows}x${cols} array" }
 set width [expr {[llength $argv] > 1 ? [lindex $argv 1] : "16"}]
 set div8  [expr {[llength $argv] > 2 ? [lindex $argv 2] : "128"}]
 set mhz   [expr {int(800.0 / ($div8 / 8.0))}]
@@ -19,13 +25,13 @@ read_verilog -sv fpga/rtl/lyra_fpga_core.sv
 read_verilog -sv fpga/rtl/lyra_fpga_top.sv
 read_xdc fpga/arty_a7.xdc
 
-set defs {LYRA_MEM_FLOPS}
+set defs [list LYRA_MEM_FLOPS LYRA_ROWS=$rows LYRA_COLS=$cols]
 if {$width == 32} { lappend defs LYRA_FPGA }
 set vdef {}
 foreach d $defs { lappend vdef -verilog_define $d }
 
 synth_design -top lyra_fpga_top -part xc7a100tcsg324-1 {*}$vdef \
-    -generic GRID_MAC=4'b$grid -generic CLKOUT_DIV8=$div8
+    -generic GRID_MAC=[string length $grid]'b$grid -generic CLKOUT_DIV8=$div8
 write_checkpoint -force $out/${name}_synth.dcp
 report_utilization -file $out/${name}_utilization_synth.rpt
 
