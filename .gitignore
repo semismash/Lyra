@@ -74,3 +74,11 @@ __pycache__/
 *.pyc
 lyra-commands.md
 .obsidian/
+
+# vivado and editor files
+.Xil/
+.vscode/
+*.jou
+*.dcp
+clockInfo.txt
+dfx_runtime.txt
